@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f2e9">
+  <title>MICROVERSE | Microbial Systems Explorer</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <a class="brand" href="#"><span class="brand-mark">✳</span><span>MICROVERSE<small>MICROBIAL SYSTEMS EXPLORER</small></span></a>
+      <p class="nav-label">WORKSPACE</p>
+      <a class="nav active" href="#overview">◈ &nbsp; Overview</a>
+      <a class="nav" href="#explorer">◉ &nbsp; Simulation lab</a>
+      <a class="nav" href="#organism">❋ &nbsp; Organism library</a>
+      <div class="side-note"><span class="dot"></span> Prototype environment <small>Version 0.1.1 · Cyanobacteria</small></div>
+    </aside>
+    <main>
+      <header class="topbar"><div><span class="eyebrow">MICROBIAL RESEARCH WORKSPACE</span><h1>Explore living systems<span class="leaf"> ✿</span></h1></div><button id="themeToggle" class="theme-button" aria-label="Toggle theme">◐</button></header>
+      <section id="overview" class="welcome panel">
+        <div><span class="eyebrow">STARTER ORGANISM · CYANOBACTERIA</span><h2>A small world of<br>complex possibilities.</h2><p>Explore how environmental conditions shape a microbial scenario. Adjust the variables and run an educational simulation.</p><a class="primary-link" href="#explorer">Open simulation lab <span>↗</span></a></div>
+        <div class="cell-art" aria-hidden="true"><div class="cell c1"></div><div class="cell c2"></div><div class="cell c3"></div><div class="cell c4"></div><div class="orbit"></div></div>
+      </section>
+      <section id="explorer" class="section">
+        <div class="section-heading"><div><span class="eyebrow">INTERACTIVE WORKSPACE</span><h2>Environmental scenario</h2></div><span class="status"><i></i> Ready to explore</span></div>
+        <div class="lab-grid">
+          <div class="panel controls">
+            <div class="panel-heading"><div><span class="eyebrow">SCENARIO INPUTS</span><h3>Adjust conditions</h3></div><span class="spark">✳</span></div>
+            <label>Temperature <output id="tempOut">25 °C</output><input id="temperature" type="range" min="0" max="50" value="25"></label>
+            <label>pH <output id="phOut">7.0</output><input id="ph" type="range" min="4" max="10" step=".1" value="7"></label>
+            <label>Light intensity <output id="lightOut">50%</output><input id="light" type="range" min="0" max="100" value="50"></label>
+            <label>Salinity <output id="saltOut">1.0 PSU</output><input id="salinity" type="range" min="0" max="10" step=".1" value="1"></label>
+            <button id="runSimulation" class="run-button">Run exploratory scenario <span>→</span></button>
+          </div>
+          <div class="panel result">
+            <div class="panel-heading"><div><span class="eyebrow">SCENARIO OUTPUT</span><h3>Exploratory index</h3></div><span class="result-icon">↗</span></div>
+            <div class="score-wrap"><strong id="score">—</strong><span>/ 100</span></div>
+            <p id="resultText">Adjust the environmental conditions, then run a scenario to see the illustrative index.</p>
+            <div class="meter"><span id="meterFill"></span></div>
+            <div class="result-foot"><span>Educational indicator</span><span id="resultState">Not yet run</span></div>
+            <div class="notice">This is an illustrative interface score, not a validated biological prediction.</div>
+          </div>
+        </div>
+      </section>
+      <section id="organism" class="section organism panel"><div class="organism-icon">❋</div><div><span class="eyebrow">ORGANISM SPOTLIGHT</span><h2>Cyanobacteria</h2><p>Photosynthetic bacteria found in diverse aquatic and terrestrial environments. They are the first supported organism group in MICROVERSE.</p></div><span class="tag">Starter profile</span></section>
+      <footer>MICROVERSE <span>Built for curious minds · Prototype 0.1.1</span></footer>
+    </main>
+  </div>
+  <script src="./app.js"></script>
+</body>
+</html>
