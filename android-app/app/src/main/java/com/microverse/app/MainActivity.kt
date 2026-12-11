@@ -375,6 +375,7 @@ private fun ResearchScreen(mod: Modifier, note: String, setNote: (String) -> Uni
     }
 }
 
+
 @Composable
 private fun CompareScreen(mod: Modifier, organisms: List<Microbe>) {
     var first by remember { mutableStateOf(organisms[0]) }
@@ -382,30 +383,34 @@ private fun CompareScreen(mod: Modifier, organisms: List<Microbe>) {
     var firstMenu by remember { mutableStateOf(false) }
     var secondMenu by remember { mutableStateOf(false) }
 
-    @Composable
-    fun Selector(label: String, selected: Microbe, expanded: Boolean, onExpand: () -> Unit, onDismiss: () -> Unit, onChoose: (Microbe) -> Unit) {
-        Column(Modifier.weight(1f)) {
-            Text(label, color = MaterialTheme.colorScheme.primary, fontSize = 10.sp, fontWeight = FontWeight.Bold)
-            Box {
-                OutlinedButton(onClick = onExpand, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp)) {
-                    Text(selected.name, maxLines = 1, fontSize = 11.sp)
-                    Icon(Icons.Default.ArrowDropDown, null)
-                }
-                DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
-                    organisms.forEach { item ->
-                        DropdownMenuItem(text = { Text(item.name, fontSize = 12.sp) }, onClick = { onChoose(item); onDismiss() })
-                    }
-                }
-            }
-        }
-    }
-
     Column(mod.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
         Heading("Side-by-side analysis", "Compare organisms")
         Text("Choose any two starter records to compare their catalogue information.", color = MaterialTheme.colorScheme.onBackground.copy(alpha = .7f), fontSize = 12.sp)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 14.dp)) {
-            Selector("ORGANISM A", first, firstMenu, { firstMenu = true }, { firstMenu = false }) { first = it }
-            Selector("ORGANISM B", second, secondMenu, { secondMenu = true }, { secondMenu = false }) { second = it }
+            Column(Modifier.weight(1f)) {
+                Text("ORGANISM A", color = MaterialTheme.colorScheme.primary, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                Box {
+                    OutlinedButton(onClick = { firstMenu = true }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp)) {
+                        Text(first.name, maxLines = 1, fontSize = 10.sp)
+                        Icon(Icons.Default.ArrowDropDown, null)
+                    }
+                    DropdownMenu(expanded = firstMenu, onDismissRequest = { firstMenu = false }) {
+                        organisms.forEach { item -> DropdownMenuItem(text = { Text(item.name, fontSize = 12.sp) }, onClick = { first = item; firstMenu = false }) }
+                    }
+                }
+            }
+            Column(Modifier.weight(1f)) {
+                Text("ORGANISM B", color = MaterialTheme.colorScheme.primary, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                Box {
+                    OutlinedButton(onClick = { secondMenu = true }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp)) {
+                        Text(second.name, maxLines = 1, fontSize = 10.sp)
+                        Icon(Icons.Default.ArrowDropDown, null)
+                    }
+                    DropdownMenu(expanded = secondMenu, onDismissRequest = { secondMenu = false }) {
+                        organisms.forEach { item -> DropdownMenuItem(text = { Text(item.name, fontSize = 12.sp) }, onClick = { second = item; secondMenu = false }) }
+                    }
+                }
+            }
         }
         val rows = listOf(
             "Life group" to (first.group to second.group),
