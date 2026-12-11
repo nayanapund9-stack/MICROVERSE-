@@ -306,6 +306,25 @@ private fun LabsScreen(mod: Modifier, mode: String, setMode: (String) -> Unit, e
                 }
             }
             Text(when(env) { "ISS" -> "Orbital laboratory · microgravity scenario"; "Moon" -> "Lunar surface · low gravity scenario"; else -> "Martian surface · reduced pressure scenario" }, color = MaterialTheme.colorScheme.onBackground.copy(alpha = .7f), fontSize = 12.sp)
+            Text("RESEARCH MISSIONS", color = MaterialTheme.colorScheme.primary, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp, modifier = Modifier.padding(top = 16.dp, bottom = 8.dp))
+            val missions = listOf(
+                "Microgravity biology" to "Cell organisation and microbial behaviour",
+                "Radiation biology" to "DNA repair and cellular stress responses",
+                "Space agriculture" to "Microbial support for plant growth",
+                "Planetary protection" to "Contamination control in exploration"
+            )
+            missions.chunked(2).forEach { pair ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    pair.forEach { mission ->
+                        Card(Modifier.weight(1f).padding(bottom = 7.dp), shape = RoundedCornerShape(13.dp)) {
+                            Column(Modifier.padding(11.dp)) {
+                                Text(mission.first, color = MaterialTheme.colorScheme.primary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                Text(mission.second, color = MaterialTheme.colorScheme.onSurface.copy(alpha = .72f), fontSize = 10.sp, lineHeight = 14.sp)
+                            }
+                        }
+                    }
+                }
+            }
         } else {
             Text("Adjust culture conditions to explore an educational scenario.", color = MaterialTheme.colorScheme.onBackground.copy(alpha = .7f), fontSize = 12.sp, modifier = Modifier.padding(top = 10.dp))
         }
