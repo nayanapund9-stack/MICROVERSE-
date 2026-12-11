@@ -39,6 +39,7 @@ private val Muted = Color(0xFF718075)
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
+        setTheme(R.style.AppTheme)
         super.onCreate(savedInstanceState)
         setContent { MicroverseApp() }
     }
