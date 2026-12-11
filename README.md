@@ -1,30 +1,36 @@
-# MICROVERSE
+# MICROVERSE 0.2
 
-A botanical, adaptive web platform for exploring microbial systems through transparent, educational simulations.
+**The Microbial Exploration System**  
+**Explore. Stimulate. Discover.**  
+*A universe within the unseen.*
 
-## Prototype 0.1.1
+MICROVERSE is a native Android scientific exploration application with a botanical, adaptive visual system. Build 0.2 expands the organism catalogue and adds a comparison workspace while the research and simulation modules continue through staged implementation.
 
-The first prototype introduces Cyanobacteria as the starter organism and provides:
-- An interactive environmental scenario panel (temperature, pH, light, and salinity).
-- A FastAPI backend with organism, model, health, and simulation endpoints.
-- A responsive botanical interface with light/dark theme support.
-- A clearly labelled exploratory index for interface testing.
+## Android application
+- Android project: `android-app/`
+- Application ID: `com.microverse.app`
+- Version: `0.2.0`
+- Build: Android Gradle Plugin 8.7.3, Kotlin 2.0.21, Compose Material 3, Java 17.
+- CI: GitHub Actions builds a debug APK and uploads it as the `MICROVERSE-debug-APK` artifact.
+
+## Build locally
+Install Android SDK platform 35 and Gradle 8.9, then run:
+```bash
+cd android-app
+gradle --no-daemon assembleDebug
+```
+APK output: `android-app/app/build/outputs/apk/debug/app-debug.apk`.
+
+## Build 0.2 scope
+- Six catalogue groups: Bacteria, Archaea, Fungi, Microalgae, Protozoa and Viruses.
+- 24 starter organism records and individual catalogue profiles.
+- Organism comparison workspace.
+- Growth and Space Lab scenario controls.
+- Space research mission areas: microgravity biology, radiation biology, space agriculture and planetary protection.
+- Research repository links, organism-specific PubMed and NCBI taxonomy searches, and a locally saved research notebook.
+- Microbial Planet brand mark, branded launch treatment and adaptive botanical theme.
 
 ## Scientific integrity
+Catalogue summaries are educational starting points, not substitutes for curated strain-level datasets. The current scenario controls are exploratory configuration tools, not validated biological forecasts. Do not interpret their settings as measured growth, biomass, survival, radiation dose or mission-performance data. Quantitative model outputs require documented equations, parameter provenance, organism/strain applicability and validation against experimental datasets.
 
-The current simulation output is illustrative and is not a validated biological prediction. It must not be interpreted as measured growth, biomass, survival, or mission-performance data. Research-grade models will require documented equations, peer-reviewed parameter sources, and validation against experimental datasets.
-
-## Run locally
-
-Backend:
-```bash
-cd backend
-python -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-uvicorn app.main:app --reload
-```
-
-Open `frontend/index.html` in a browser for the frontend preview. The frontend can use the local API when the backend is running.
-
-See `docs/SCIENTIFIC_INTEGRITY.md` and `docs/BUILD_LOG.md` for scope and limitations.
+See `docs/MICROVERSE_0.2_FINAL_SPEC.md` for the frozen design and release requirements, `docs/SCIENTIFIC_INTEGRITY.md` for scientific limitations, and `docs/BUILD_LOG.md` for implementation progress.
