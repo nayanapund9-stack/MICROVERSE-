@@ -2,6 +2,11 @@ name: Build MICROVERSE Android APK
 
 on:
   push:
+    branches: [main, microverse-0.2-final-build]
+    paths:
+      - "android-app/**"
+      - ".github/workflows/android-apk.yml"
+  pull_request:
     branches: [main]
     paths:
       - "android-app/**"

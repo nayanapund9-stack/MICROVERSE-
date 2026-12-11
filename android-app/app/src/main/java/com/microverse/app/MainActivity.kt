@@ -25,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -38,6 +39,7 @@ private val Muted = Color(0xFF718075)
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
+        setTheme(R.style.AppTheme)
         super.onCreate(savedInstanceState)
         setContent { MicroverseApp() }
     }
@@ -60,7 +62,16 @@ private val microbes = listOf(
     Microbe("Paramecium caudatum", "Protozoa", "Ciliate", "A freshwater ciliate used to study single-celled eukaryotes."),
     Microbe("Amoeba proteus", "Protozoa", "Amoeba", "A free-living amoeba used in cell biology education."),
     Microbe("Bacteriophage T4", "Viruses", "Bacteriophage", "A virus that infects bacteria and is a classic molecular biology model."),
-    Microbe("Influenza A virus", "Viruses", "RNA virus", "An enveloped RNA virus studied in virology and public health.")
+    Microbe("Influenza A virus", "Viruses", "RNA virus", "An enveloped RNA virus studied in virology and public health."),
+    Microbe("Lactiplantibacillus plantarum", "Bacteria", "Lactic acid bacterium", "A lactic acid bacterium studied in plant fermentations, food microbiology and host-associated environments."),
+    Microbe("Bacillus megaterium", "Bacteria", "Bacterium", "A large, spore-forming soil bacterium used in biotechnology and cell biology."),
+    Microbe("Methanobrevibacter smithii", "Archaea", "Methanogenic archaeon", "A common human-gut methanogen studied in microbial ecology."),
+    Microbe("Thermococcus kodakarensis", "Archaea", "Hyperthermophilic archaeon", "A heat-loving archaeal model used in studies of archaeal genetics and enzymes."),
+    Microbe("Penicillium chrysogenum", "Fungi", "Filamentous fungus", "A filamentous fungus historically important in penicillin production."),
+    Microbe("Nannochloropsis oceanica", "Microalgae", "Eustigmatophyte microalga", "A marine microalga studied for photosynthesis, lipid metabolism and biotechnology."),
+    Microbe("Euglena gracilis", "Microalgae", "Flagellated microalga", "A mixotrophic unicellular eukaryote studied in photosynthesis and cell physiology."),
+    Microbe("Tetrahymena thermophila", "Protozoa", "Ciliate", "A ciliate model used in research on cell biology, gene expression and telomeres."),
+    Microbe("Bacteriophage lambda", "Viruses", "Bacteriophage", "A bacterial virus widely used to study gene regulation and lysogeny.")
 )
 private data class Resource(val name: String, val detail: String, val url: String)
 private val resources = listOf(
@@ -107,9 +118,9 @@ private fun MicroverseApp() {
             },
             bottomBar = {
                 NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
-                    listOf("Home", "Explorer", "Labs", "Research").forEach { item ->
-                        NavigationBarItem(selected = tab == item, onClick = { tab = item }, icon = {
-                            Icon(when(item) { "Home" -> Icons.Default.Home; "Explorer" -> Icons.Default.Science; "Labs" -> Icons.Default.BubbleChart; else -> Icons.Default.MenuBook }, item)
+                    listOf("Home", "Explorer", "Compare", "Labs", "Research").forEach { item ->
+                        NavigationBarItem(selected = tab == item, onClick = { tab = item; selected = null }, icon = {
+                            Icon(when(item) { "Home" -> Icons.Default.Home; "Explorer" -> Icons.Default.Science; "Compare" -> Icons.Default.CompareArrows; "Labs" -> Icons.Default.BubbleChart; else -> Icons.Default.MenuBook }, item)
                         }, label = { Text(item) })
                     }
                 }
@@ -118,6 +129,7 @@ private fun MicroverseApp() {
             when (tab) {
                 "Home" -> HomeScreen(Modifier.padding(pad), { tab = "Explorer" }, { tab = "Labs" })
                 "Explorer" -> if (selected == null) ExplorerScreen(Modifier.padding(pad), query, { query = it }, group, { group = it }, visible) { selectedOrganism = it; selected = it } else DetailScreen(Modifier.padding(pad), selected!!) { selected = null }
+                "Compare" -> CompareScreen(Modifier.padding(pad), microbes)
                 "Labs" -> LabsScreen(Modifier.padding(pad), labMode, { labMode = it }, environment, { environment = it }, temp, { temp = it }, ph, { ph = it }, selectedOrganism, { selectedOrganism = it })
                 else -> ResearchScreen(Modifier.padding(pad), note, { note = it })
             }
@@ -127,16 +139,28 @@ private fun MicroverseApp() {
 
 @Composable
 private fun MicroverseLogo(modifier: Modifier = Modifier) {
-    Canvas(modifier.background(Color(0xFFE5EBDD), RoundedCornerShape(14.dp)).padding(4.dp)) {
+    Canvas(modifier.background(Color(0xFF123D2D), RoundedCornerShape(14.dp)).padding(4.dp)) {
         val cx = size.width / 2f
         val cy = size.height / 2f
-        drawCircle(color = Color(0xFF315B45), radius = size.minDimension * .43f, style = Stroke(width = size.minDimension * .055f))
-        drawLine(Color(0xFF315B45), androidx.compose.ui.geometry.Offset(cx, cy + size.height*.23f), androidx.compose.ui.geometry.Offset(cx, cy - size.height*.16f), strokeWidth = size.minDimension*.055f, cap = StrokeCap.Round)
-        drawLine(Color(0xFF315B45), androidx.compose.ui.geometry.Offset(cx, cy), androidx.compose.ui.geometry.Offset(cx-size.width*.19f, cy-size.height*.14f), strokeWidth = size.minDimension*.05f, cap = StrokeCap.Round)
-        drawLine(Color(0xFF315B45), androidx.compose.ui.geometry.Offset(cx, cy-size.height*.08f), androidx.compose.ui.geometry.Offset(cx+size.width*.19f, cy-size.height*.22f), strokeWidth = size.minDimension*.05f, cap = StrokeCap.Round)
-        drawCircle(Color(0xFF315B45), radius = size.minDimension*.09f, center = androidx.compose.ui.geometry.Offset(cx, cy+size.height*.22f))
-        drawCircle(Color(0xFF315B45), radius = size.minDimension*.075f, center = androidx.compose.ui.geometry.Offset(cx-size.width*.21f, cy-size.height*.16f))
-        drawCircle(Color(0xFF315B45), radius = size.minDimension*.075f, center = androidx.compose.ui.geometry.Offset(cx+size.width*.21f, cy-size.height*.24f))
+        val r = size.minDimension * .30f
+        drawCircle(Color(0xFF9FCB68), radius = r, center = androidx.compose.ui.geometry.Offset(cx, cy))
+        drawCircle(Color(0xFF315B45), radius = r * .88f, center = androidx.compose.ui.geometry.Offset(cx, cy))
+        // Tiny microbial forms inside the planet.
+        listOf(
+            androidx.compose.ui.geometry.Offset(cx-r*.45f, cy-r*.18f),
+            androidx.compose.ui.geometry.Offset(cx+r*.28f, cy-r*.42f),
+            androidx.compose.ui.geometry.Offset(cx+r*.38f, cy+r*.30f),
+            androidx.compose.ui.geometry.Offset(cx-r*.20f, cy+r*.42f)
+        ).forEachIndexed { index, point ->
+            drawCircle(if (index % 2 == 0) Color(0xFFC7E58B) else Color(0xFF77B95D), radius = r*.12f, center = point)
+        }
+        // Golden orbital ring.
+        rotate(-24f, pivot = androidx.compose.ui.geometry.Offset(cx, cy)) {
+            drawOval(Color(0xFFD5D879), topLeft = androidx.compose.ui.geometry.Offset(cx-r*1.65f, cy-r*.43f), size = androidx.compose.ui.geometry.Size(r*3.3f, r*.86f), style = Stroke(width = size.minDimension*.055f))
+        }
+        // Botanical leaves at the base.
+        drawOval(Color(0xFF9FCB68), topLeft = androidx.compose.ui.geometry.Offset(cx-r*1.55f, cy+r*.55f), size = androidx.compose.ui.geometry.Size(r*1.05f, r*.36f))
+        drawOval(Color(0xFF6DAD55), topLeft = androidx.compose.ui.geometry.Offset(cx+r*.48f, cy+r*.55f), size = androidx.compose.ui.geometry.Size(r*1.05f, r*.36f))
     }
 }
 
@@ -222,6 +246,7 @@ private fun ExplorerScreen(mod: Modifier, query: String, setQuery: (String) -> U
 
 @Composable
 private fun DetailScreen(mod: Modifier, m: Microbe, back: () -> Unit) {
+    val context = LocalContext.current
     Column(mod.fillMaxSize()) {
         TextButton(onClick = back) { Icon(Icons.Default.ArrowBack, null); Text(" Explorer") }
         Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
@@ -233,12 +258,25 @@ private fun DetailScreen(mod: Modifier, m: Microbe, back: () -> Unit) {
             Text(m.summary, color = MaterialTheme.colorScheme.onBackground)
             Text("DATA STATUS", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 18.dp))
             Text("Starter profile. Genome accessions and experimental measurements are not yet linked. Missing scientific values are not invented.", color = MaterialTheme.colorScheme.onBackground)
+            Text("SOURCE DISCOVERY", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 18.dp))
+            Text("Open live literature and taxonomy searches for this organism. Search results are external sources and should be checked for strain-level relevance.", color = MaterialTheme.colorScheme.onBackground, fontSize = 12.sp)
+            Row(Modifier.fillMaxWidth().padding(vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(onClick = {
+                    val url = "https://pubmed.ncbi.nlm.nih.gov/?term=" + Uri.encode(m.name)
+                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+                }, modifier = Modifier.weight(1f), shape = RoundedCornerShape(11.dp)) { Text("Find papers", fontSize = 11.sp) }
+                OutlinedButton(onClick = {
+                    val url = "https://www.ncbi.nlm.nih.gov/taxonomy/?term=" + Uri.encode(m.name)
+                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+                }, modifier = Modifier.weight(1f), shape = RoundedCornerShape(11.dp)) { Text("NCBI taxonomy", fontSize = 11.sp) }
+            }
         }
     }
 }
 
 @Composable
 private fun LabsScreen(mod: Modifier, mode: String, setMode: (String) -> Unit, env: String, setEnv: (String) -> Unit, temp: Float, setTemp: (Float) -> Unit, ph: Float, setPh: (Float) -> Unit, organism: Microbe, setOrganism: (Microbe) -> Unit) {
+    val context = LocalContext.current
     var light by remember { mutableFloatStateOf(50f) }
     var salinity by remember { mutableFloatStateOf(1f) }
     var radiation by remember { mutableFloatStateOf(20f) }
@@ -270,6 +308,25 @@ private fun LabsScreen(mod: Modifier, mode: String, setMode: (String) -> Unit, e
                 }
             }
             Text(when(env) { "ISS" -> "Orbital laboratory · microgravity scenario"; "Moon" -> "Lunar surface · low gravity scenario"; else -> "Martian surface · reduced pressure scenario" }, color = MaterialTheme.colorScheme.onBackground.copy(alpha = .7f), fontSize = 12.sp)
+            Text("RESEARCH MISSIONS", color = MaterialTheme.colorScheme.primary, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp, modifier = Modifier.padding(top = 16.dp, bottom = 8.dp))
+            val missions = listOf(
+                "Microgravity biology" to "Cell organisation and microbial behaviour",
+                "Radiation biology" to "DNA repair and cellular stress responses",
+                "Space agriculture" to "Microbial support for plant growth",
+                "Planetary protection" to "Contamination control in exploration"
+            )
+            missions.chunked(2).forEach { pair ->
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    pair.forEach { mission ->
+                        Card(Modifier.weight(1f).padding(bottom = 7.dp), shape = RoundedCornerShape(13.dp)) {
+                            Column(Modifier.padding(11.dp)) {
+                                Text(mission.first, color = MaterialTheme.colorScheme.primary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                Text(mission.second, color = MaterialTheme.colorScheme.onSurface.copy(alpha = .72f), fontSize = 10.sp, lineHeight = 14.sp)
+                            }
+                        }
+                    }
+                }
+            }
         } else {
             Text("Adjust culture conditions to explore an educational scenario.", color = MaterialTheme.colorScheme.onBackground.copy(alpha = .7f), fontSize = 12.sp, modifier = Modifier.padding(top = 10.dp))
         }
@@ -323,6 +380,46 @@ private fun LabsScreen(mod: Modifier, mode: String, setMode: (String) -> Unit, e
                 }, modifier = Modifier.align(Alignment.End)) { Icon(Icons.Default.Refresh, null); Text("Reset scenario") }
             }
         }
+        if (!spaceMode) {
+            Text("GROWTH & VIABILITY DATA", color = MaterialTheme.colorScheme.primary, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp, modifier = Modifier.padding(top = 18.dp, bottom = 8.dp))
+            Text("Open published experimental datasets with measured growth curves and, where reported, viable-count data. Each study has its own strain and culture conditions; do not treat it as a universal species profile.", color = MaterialTheme.colorScheme.onBackground.copy(alpha = .72f), fontSize = 11.sp, lineHeight = 16.sp)
+            Card(Modifier.fillMaxWidth().padding(top = 9.dp), shape = RoundedCornerShape(16.dp)) {
+                Column(Modifier.padding(14.dp)) {
+                    Text("mGrowthDB · public microbial growth database", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                    Text("7,749 public data traces across 999 experiments. Supports visualization, comparison and downloads; available measurements include optical density, CFU, flow cytometry and other methods.", color = MaterialTheme.colorScheme.onSurface.copy(alpha = .72f), fontSize = 11.sp, lineHeight = 16.sp, modifier = Modifier.padding(top = 5.dp))
+                    Button(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://mgrowthdb.gbiomed.kuleuven.be/search/"))) }, modifier = Modifier.padding(top = 8.dp), shape = RoundedCornerShape(10.dp)) { Text("Browse growth & viability datasets") }
+                }
+            }
+            Card(Modifier.fillMaxWidth().padding(top = 8.dp), shape = RoundedCornerShape(16.dp)) {
+                Column(Modifier.padding(14.dp)) {
+                    Text("E. coli BW25113 · growth curves", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                    Text("mGrowthDB study SMGDB00000021. OD600 time-series from defined-medium experiments; open its visualization page to inspect and compare measured curves.", color = MaterialTheme.colorScheme.onSurface.copy(alpha = .72f), fontSize = 11.sp, lineHeight = 16.sp, modifier = Modifier.padding(top = 5.dp))
+                    OutlinedButton(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://mgrowthdb.gbiomed.kuleuven.be/study/SMGDB00000021/visualize/"))) }, modifier = Modifier.padding(top = 8.dp), shape = RoundedCornerShape(10.dp)) { Text("View measured growth graphs") }
+                }
+            }
+            Card(Modifier.fillMaxWidth().padding(top = 8.dp), shape = RoundedCornerShape(16.dp)) {
+                Column(Modifier.padding(14.dp)) {
+                    Text("Growth + viable plate counts", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                    Text("mGrowthDB study SMGDB00000031 includes OD600, pH and plate-count measurements (CFU/mL), including E. coli NCM3722 and other bacterial strains. This is the viability dataset entry; strain-level details must be checked before comparison.", color = MaterialTheme.colorScheme.onSurface.copy(alpha = .72f), fontSize = 11.sp, lineHeight = 16.sp, modifier = Modifier.padding(top = 5.dp))
+                    OutlinedButton(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://mgrowthdb.gbiomed.kuleuven.be/search/"))) }, modifier = Modifier.padding(top = 8.dp), shape = RoundedCornerShape(10.dp)) { Text("Find study SMGDB00000031") }
+                }
+            }
+            Card(Modifier.fillMaxWidth().padding(top = 8.dp), shape = RoundedCornerShape(16.dp)) {
+                Column(Modifier.padding(14.dp)) {
+                    Text("Space microbiology · NASA OSDR", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                    Text("OSD-628 reports Penicillium rubens biofilm formation, growth and gene expression under different materials and environmental conditions in microgravity. OSD-728 covers simulated-microgravity stress responses in E. coli (omics data, not a direct viability curve).", color = MaterialTheme.colorScheme.onSurface.copy(alpha = .72f), fontSize = 11.sp, lineHeight = 16.sp, modifier = Modifier.padding(top = 5.dp))
+                    OutlinedButton(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://osdr.nasa.gov/bio/repo/search"))) }, modifier = Modifier.padding(top = 8.dp), shape = RoundedCornerShape(10.dp)) { Text("Explore NASA space-biology datasets") }
+                }
+            }
+            Card(Modifier.fillMaxWidth().padding(top = 8.dp), shape = RoundedCornerShape(16.dp)) {
+                Column(Modifier.padding(14.dp)) {
+                    Text("Multi-species growth dataset", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                    Text("11,686 growth curves across six bacterial species and hundreds of defined media, including E. coli and Lactiplantibacillus plantarum. Published in Scientific Data (2026); data are hosted on Figshare.", color = MaterialTheme.colorScheme.onSurface.copy(alpha = .72f), fontSize = 11.sp, lineHeight = 16.sp, modifier = Modifier.padding(top = 5.dp))
+                    OutlinedButton(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.nature.com/articles/s41597-026-07990-x"))) }, modifier = Modifier.padding(top = 8.dp), shape = RoundedCornerShape(10.dp)) { Text("View dataset publication") }
+                }
+            }
+            Text("Graph integrity: MICROVERSE must plot raw or processed experimental measurements with their units, replicates and source metadata. OD600 is a turbidity proxy, not a direct viable-cell count. CFU/mL or another validated viability assay must be shown separately. No synthetic curve is presented as experimental evidence.", color = MaterialTheme.colorScheme.onBackground.copy(alpha = .72f), fontSize = 10.sp, lineHeight = 15.sp, modifier = Modifier.padding(top = 10.dp, bottom = 4.dp))
+        }
         Card(Modifier.fillMaxWidth().padding(top = 14.dp, bottom = 24.dp), colors = CardDefaults.cardColors(containerColor = Sage), shape = RoundedCornerShape(20.dp)) {
             Column(Modifier.padding(18.dp)) {
                 Text("MODEL STATUS", color = Forest, fontWeight = FontWeight.Bold, fontSize = 10.sp, letterSpacing = 1.2.sp)
@@ -337,6 +434,8 @@ private fun LabsScreen(mod: Modifier, mode: String, setMode: (String) -> Unit, e
 @Composable
 private fun ResearchScreen(mod: Modifier, note: String, setNote: (String) -> Unit) {
     val context = LocalContext.current
+    val preferences = remember { context.getSharedPreferences("microverse_preferences", android.content.Context.MODE_PRIVATE) }
+    LaunchedEffect(Unit) { if (note.isEmpty()) setNote(preferences.getString("research_note", "") ?: "") }
     Column(mod.fillMaxSize()) {
         Heading("Evidence and references", "Research desk")
         LazyColumn(contentPadding = PaddingValues(horizontal = 14.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -356,10 +455,72 @@ private fun ResearchScreen(mod: Modifier, note: String, setNote: (String) -> Uni
                 Card(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 18.dp), shape = RoundedCornerShape(17.dp)) {
                     Column(Modifier.padding(15.dp)) {
                         Text("RESEARCH NOTEBOOK", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold, fontSize = 10.sp)
-                        OutlinedTextField(note, setNote, Modifier.fillMaxWidth().padding(top = 7.dp), placeholder = { Text("Write a research note...") }, minLines = 3)
-                        Text("Notes remain during this app session.", color = MaterialTheme.colorScheme.onSurface.copy(alpha = .6f), fontSize = 10.sp)
+                        OutlinedTextField(note, { value -> setNote(value); preferences.edit().putString("research_note", value).apply() }, Modifier.fillMaxWidth().padding(top = 7.dp), placeholder = { Text("Write a research note...") }, minLines = 3)
+                        Text("Research notes are saved on this device.", color = MaterialTheme.colorScheme.onSurface.copy(alpha = .6f), fontSize = 10.sp)
                     }
                 }
+            }
+        }
+    }
+}
+
+
+@Composable
+private fun CompareScreen(mod: Modifier, organisms: List<Microbe>) {
+    var first by remember { mutableStateOf(organisms[0]) }
+    var second by remember { mutableStateOf(organisms[1]) }
+    var firstMenu by remember { mutableStateOf(false) }
+    var secondMenu by remember { mutableStateOf(false) }
+
+    Column(mod.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
+        Heading("Side-by-side analysis", "Compare organisms")
+        Text("Choose any two starter records to compare their catalogue information.", color = MaterialTheme.colorScheme.onBackground.copy(alpha = .7f), fontSize = 12.sp)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 14.dp)) {
+            Column(Modifier.weight(1f)) {
+                Text("ORGANISM A", color = MaterialTheme.colorScheme.primary, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                Box {
+                    OutlinedButton(onClick = { firstMenu = true }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp)) {
+                        Text(first.name, maxLines = 1, fontSize = 10.sp)
+                        Icon(Icons.Default.ArrowDropDown, null)
+                    }
+                    DropdownMenu(expanded = firstMenu, onDismissRequest = { firstMenu = false }) {
+                        organisms.forEach { item -> DropdownMenuItem(text = { Text(item.name, fontSize = 12.sp) }, onClick = { first = item; firstMenu = false }) }
+                    }
+                }
+            }
+            Column(Modifier.weight(1f)) {
+                Text("ORGANISM B", color = MaterialTheme.colorScheme.primary, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                Box {
+                    OutlinedButton(onClick = { secondMenu = true }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp)) {
+                        Text(second.name, maxLines = 1, fontSize = 10.sp)
+                        Icon(Icons.Default.ArrowDropDown, null)
+                    }
+                    DropdownMenu(expanded = secondMenu, onDismissRequest = { secondMenu = false }) {
+                        organisms.forEach { item -> DropdownMenuItem(text = { Text(item.name, fontSize = 12.sp) }, onClick = { second = item; secondMenu = false }) }
+                    }
+                }
+            }
+        }
+        val rows = listOf(
+            "Life group" to (first.group to second.group),
+            "Organism type" to (first.type to second.type),
+            "Overview" to (first.summary to second.summary)
+        )
+        rows.forEach { (label, values) ->
+            Card(Modifier.fillMaxWidth().padding(top = 12.dp), shape = RoundedCornerShape(16.dp)) {
+                Column(Modifier.padding(14.dp)) {
+                    Text(label.uppercase(), color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold, fontSize = 10.sp, letterSpacing = 1.sp)
+                    Row(Modifier.fillMaxWidth().padding(top = 9.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Text(values.first, modifier = Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurface, fontSize = 12.sp, lineHeight = 18.sp)
+                        Text(values.second, modifier = Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurface, fontSize = 12.sp, lineHeight = 18.sp)
+                    }
+                }
+            }
+        }
+        Card(Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 24.dp), colors = CardDefaults.cardColors(containerColor = Sage), shape = RoundedCornerShape(16.dp)) {
+            Column(Modifier.padding(14.dp)) {
+                Text("DATA AVAILABILITY", color = Forest, fontWeight = FontWeight.Bold, fontSize = 10.sp)
+                Text("This comparison uses curated catalogue descriptions. Quantitative growth and stress comparisons will be shown only when comparable, sourced datasets are available.", color = Ink, fontSize = 12.sp, lineHeight = 18.sp, modifier = Modifier.padding(top = 6.dp))
             }
         }
     }
