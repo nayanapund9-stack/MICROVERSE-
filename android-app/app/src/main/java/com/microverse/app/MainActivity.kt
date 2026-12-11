@@ -60,7 +60,16 @@ private val microbes = listOf(
     Microbe("Paramecium caudatum", "Protozoa", "Ciliate", "A freshwater ciliate used to study single-celled eukaryotes."),
     Microbe("Amoeba proteus", "Protozoa", "Amoeba", "A free-living amoeba used in cell biology education."),
     Microbe("Bacteriophage T4", "Viruses", "Bacteriophage", "A virus that infects bacteria and is a classic molecular biology model."),
-    Microbe("Influenza A virus", "Viruses", "RNA virus", "An enveloped RNA virus studied in virology and public health.")
+    Microbe("Influenza A virus", "Viruses", "RNA virus", "An enveloped RNA virus studied in virology and public health."),
+    Microbe("Lactiplantibacillus plantarum", "Bacteria", "Lactic acid bacterium", "A lactic acid bacterium studied in plant fermentations, food microbiology and host-associated environments."),
+    Microbe("Bacillus megaterium", "Bacteria", "Bacterium", "A large, spore-forming soil bacterium used in biotechnology and cell biology."),
+    Microbe("Methanobrevibacter smithii", "Archaea", "Methanogenic archaeon", "A common human-gut methanogen studied in microbial ecology."),
+    Microbe("Thermococcus kodakarensis", "Archaea", "Hyperthermophilic archaeon", "A heat-loving archaeal model used in studies of archaeal genetics and enzymes."),
+    Microbe("Penicillium chrysogenum", "Fungi", "Filamentous fungus", "A filamentous fungus historically important in penicillin production."),
+    Microbe("Nannochloropsis oceanica", "Microalgae", "Eustigmatophyte microalga", "A marine microalga studied for photosynthesis, lipid metabolism and biotechnology."),
+    Microbe("Euglena gracilis", "Microalgae", "Flagellated microalga", "A mixotrophic unicellular eukaryote studied in photosynthesis and cell physiology."),
+    Microbe("Tetrahymena thermophila", "Protozoa", "Ciliate", "A ciliate model used in research on cell biology, gene expression and telomeres."),
+    Microbe("Bacteriophage lambda", "Viruses", "Bacteriophage", "A bacterial virus widely used to study gene regulation and lysogeny.")
 )
 private data class Resource(val name: String, val detail: String, val url: String)
 private val resources = listOf(
@@ -107,9 +116,9 @@ private fun MicroverseApp() {
             },
             bottomBar = {
                 NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
-                    listOf("Home", "Explorer", "Labs", "Research").forEach { item ->
-                        NavigationBarItem(selected = tab == item, onClick = { tab = item }, icon = {
-                            Icon(when(item) { "Home" -> Icons.Default.Home; "Explorer" -> Icons.Default.Science; "Labs" -> Icons.Default.BubbleChart; else -> Icons.Default.MenuBook }, item)
+                    listOf("Home", "Explorer", "Compare", "Labs", "Research").forEach { item ->
+                        NavigationBarItem(selected = tab == item, onClick = { tab = item; selected = null }, icon = {
+                            Icon(when(item) { "Home" -> Icons.Default.Home; "Explorer" -> Icons.Default.Science; "Compare" -> Icons.Default.CompareArrows; "Labs" -> Icons.Default.BubbleChart; else -> Icons.Default.MenuBook }, item)
                         }, label = { Text(item) })
                     }
                 }
@@ -118,6 +127,7 @@ private fun MicroverseApp() {
             when (tab) {
                 "Home" -> HomeScreen(Modifier.padding(pad), { tab = "Explorer" }, { tab = "Labs" })
                 "Explorer" -> if (selected == null) ExplorerScreen(Modifier.padding(pad), query, { query = it }, group, { group = it }, visible) { selectedOrganism = it; selected = it } else DetailScreen(Modifier.padding(pad), selected!!) { selected = null }
+                "Compare" -> CompareScreen(Modifier.padding(pad), microbes)
                 "Labs" -> LabsScreen(Modifier.padding(pad), labMode, { labMode = it }, environment, { environment = it }, temp, { temp = it }, ph, { ph = it }, selectedOrganism, { selectedOrganism = it })
                 else -> ResearchScreen(Modifier.padding(pad), note, { note = it })
             }
@@ -360,6 +370,63 @@ private fun ResearchScreen(mod: Modifier, note: String, setNote: (String) -> Uni
                         Text("Notes remain during this app session.", color = MaterialTheme.colorScheme.onSurface.copy(alpha = .6f), fontSize = 10.sp)
                     }
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CompareScreen(mod: Modifier, organisms: List<Microbe>) {
+    var first by remember { mutableStateOf(organisms[0]) }
+    var second by remember { mutableStateOf(organisms[1]) }
+    var firstMenu by remember { mutableStateOf(false) }
+    var secondMenu by remember { mutableStateOf(false) }
+
+    @Composable
+    fun Selector(label: String, selected: Microbe, expanded: Boolean, onExpand: () -> Unit, onDismiss: () -> Unit, onChoose: (Microbe) -> Unit) {
+        Column(Modifier.weight(1f)) {
+            Text(label, color = MaterialTheme.colorScheme.primary, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+            Box {
+                OutlinedButton(onClick = onExpand, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp)) {
+                    Text(selected.name, maxLines = 1, fontSize = 11.sp)
+                    Icon(Icons.Default.ArrowDropDown, null)
+                }
+                DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
+                    organisms.forEach { item ->
+                        DropdownMenuItem(text = { Text(item.name, fontSize = 12.sp) }, onClick = { onChoose(item); onDismiss() })
+                    }
+                }
+            }
+        }
+    }
+
+    Column(mod.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
+        Heading("Side-by-side analysis", "Compare organisms")
+        Text("Choose any two starter records to compare their catalogue information.", color = MaterialTheme.colorScheme.onBackground.copy(alpha = .7f), fontSize = 12.sp)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 14.dp)) {
+            Selector("ORGANISM A", first, firstMenu, { firstMenu = true }, { firstMenu = false }) { first = it }
+            Selector("ORGANISM B", second, secondMenu, { secondMenu = true }, { secondMenu = false }) { second = it }
+        }
+        val rows = listOf(
+            "Life group" to (first.group to second.group),
+            "Organism type" to (first.type to second.type),
+            "Overview" to (first.summary to second.summary)
+        )
+        rows.forEach { (label, values) ->
+            Card(Modifier.fillMaxWidth().padding(top = 12.dp), shape = RoundedCornerShape(16.dp)) {
+                Column(Modifier.padding(14.dp)) {
+                    Text(label.uppercase(), color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold, fontSize = 10.sp, letterSpacing = 1.sp)
+                    Row(Modifier.fillMaxWidth().padding(top = 9.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Text(values.first, modifier = Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurface, fontSize = 12.sp, lineHeight = 18.sp)
+                        Text(values.second, modifier = Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurface, fontSize = 12.sp, lineHeight = 18.sp)
+                    }
+                }
+            }
+        }
+        Card(Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 24.dp), colors = CardDefaults.cardColors(containerColor = Sage), shape = RoundedCornerShape(16.dp)) {
+            Column(Modifier.padding(14.dp)) {
+                Text("DATA AVAILABILITY", color = Forest, fontWeight = FontWeight.Bold, fontSize = 10.sp)
+                Text("This comparison uses curated catalogue descriptions. Quantitative growth and stress comparisons will be shown only when comparable, sourced datasets are available.", color = Ink, fontSize = 12.sp, lineHeight = 18.sp, modifier = Modifier.padding(top = 6.dp))
             }
         }
     }
