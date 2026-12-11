@@ -373,6 +373,8 @@ private fun LabsScreen(mod: Modifier, mode: String, setMode: (String) -> Unit, e
 @Composable
 private fun ResearchScreen(mod: Modifier, note: String, setNote: (String) -> Unit) {
     val context = LocalContext.current
+    val preferences = remember { context.getSharedPreferences("microverse_preferences", android.content.Context.MODE_PRIVATE) }
+    LaunchedEffect(Unit) { if (note.isEmpty()) setNote(preferences.getString("research_note", "") ?: "") }
     Column(mod.fillMaxSize()) {
         Heading("Evidence and references", "Research desk")
         LazyColumn(contentPadding = PaddingValues(horizontal = 14.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -392,8 +394,8 @@ private fun ResearchScreen(mod: Modifier, note: String, setNote: (String) -> Uni
                 Card(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 18.dp), shape = RoundedCornerShape(17.dp)) {
                     Column(Modifier.padding(15.dp)) {
                         Text("RESEARCH NOTEBOOK", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold, fontSize = 10.sp)
-                        OutlinedTextField(note, setNote, Modifier.fillMaxWidth().padding(top = 7.dp), placeholder = { Text("Write a research note...") }, minLines = 3)
-                        Text("Notes remain during this app session.", color = MaterialTheme.colorScheme.onSurface.copy(alpha = .6f), fontSize = 10.sp)
+                        OutlinedTextField(note, { value -> setNote(value); preferences.edit().putString("research_note", value).apply() }, Modifier.fillMaxWidth().padding(top = 7.dp), placeholder = { Text("Write a research note...") }, minLines = 3)
+                        Text("Research notes are saved on this device.", color = MaterialTheme.colorScheme.onSurface.copy(alpha = .6f), fontSize = 10.sp)
                     }
                 }
             }
