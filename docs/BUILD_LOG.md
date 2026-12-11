@@ -14,6 +14,9 @@
 - Applied the official Microbial Planet brand mark to the Android header and launcher icon.
 - Added branded Android launch treatment.
 - Added four Space Lab research mission areas.
+- Added Growth & Viability source cards in Labs for mGrowthDB, E. coli growth curves, a study containing CFU/mL plate counts, a multi-species growth dataset and NASA OSDR space-biology records.
+- Added a curated dataset registry with strain/assay/units/metadata and scientific-integrity rules.
+- Native in-app import, caching and measured chart rendering are still pending; current source cards open the public study visualizations/repositories.
 - Added local persistence for research notebook notes.
 - Set Android version metadata to 0.2.0.
 - Added the frozen Build 0.2 specification and CI validation for the development branch.
