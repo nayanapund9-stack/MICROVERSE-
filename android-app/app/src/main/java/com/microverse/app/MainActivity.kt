@@ -90,7 +90,7 @@ private fun MicroverseApp() {
         Scaffold(
             containerColor = MaterialTheme.colorScheme.background,
             topBar = {
-                Row(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface).padding(horizontal = 18.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface).statusBarsPadding().padding(horizontal = 20.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text("✳  MICROVERSE", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
                         Text("MICROBIAL SYSTEMS EXPLORER", color = MaterialTheme.colorScheme.onSurface.copy(alpha = .6f), fontSize = 9.sp, letterSpacing = 1.sp)
@@ -101,7 +101,7 @@ private fun MicroverseApp() {
             bottomBar = {
                 NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
                     listOf("Home", "Explorer", "Labs", "Research").forEach { item ->
-                        NavigationBarItem(selected = tab == item, onClick = { selected = null; tab = item }, icon = {
+                        NavigationBarItem(selected = tab == item, onClick = { tab = item }, icon = {
                             Icon(when(item) { "Home" -> Icons.Default.Home; "Explorer" -> Icons.Default.Science; "Labs" -> Icons.Default.BubbleChart; else -> Icons.Default.MenuBook }, item)
                         }, label = { Text(item) })
                     }
@@ -128,36 +128,39 @@ private fun Heading(kicker: String, title: String) {
 
 @Composable
 private fun HomeScreen(mod: Modifier, explore: () -> Unit, labs: () -> Unit) {
-    LazyColumn(mod.fillMaxSize(), contentPadding = PaddingValues(bottom = 20.dp)) {
+    LazyColumn(mod.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
         item {
-            Column(Modifier.fillMaxWidth().background(Sage).padding(23.dp)) {
-                Text("A BOTANICAL MICROBIAL WORKSPACE", color = Forest, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
-                Spacer(Modifier.height(18.dp))
-                Text("Explore the\nMicrobial universe.", color = Ink, fontSize = 33.sp, lineHeight = 39.sp, fontWeight = FontWeight.Bold)
-                Text("Explore organisms, configure environmental scenarios and connect to scientific repositories.", color = Muted, fontSize = 13.sp, modifier = Modifier.padding(top = 10.dp))
+            Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp).background(Sage, RoundedCornerShape(24.dp)).padding(23.dp)) {
+                Text("MICROBIAL RESEARCH WORKSPACE", color = Forest, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
+                Spacer(Modifier.height(14.dp))
+                Text("Explore living\nsystems.", color = Ink, fontSize = 34.sp, lineHeight = 39.sp, fontWeight = FontWeight.Bold)
+                Text("A small world of complex possibilities. Explore organisms, configure environmental scenarios and connect with scientific repositories.", color = Muted, fontSize = 13.sp, lineHeight = 20.sp, modifier = Modifier.padding(top = 10.dp))
                 Row(Modifier.padding(top = 18.dp), horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-                    Button(onClick = explore, colors = ButtonDefaults.buttonColors(containerColor = Forest)) { Text("Explore library") }
-                    OutlinedButton(onClick = labs) { Text("Open labs") }
+                    Button(onClick = explore, colors = ButtonDefaults.buttonColors(containerColor = Forest), shape = RoundedCornerShape(11.dp)) { Text("Explore library") }
+                    OutlinedButton(onClick = labs, shape = RoundedCornerShape(11.dp)) { Text("Open labs") }
                 }
+                Text("✿       ◌       ✳", color = Forest.copy(alpha = .65f), fontSize = 28.sp, modifier = Modifier.align(Alignment.End).padding(top = 14.dp))
             }
         }
         item { Heading("Your research space", "Microbial universe") }
         item {
             Row(Modifier.padding(horizontal = 15.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                StatCard("06", "Organism groups", Modifier.weight(1f))
+                StatCard("06", "Life groups", Modifier.weight(1f))
                 StatCard(microbes.size.toString(), "Starter profiles", Modifier.weight(1f))
+                StatCard("03", "Space settings", Modifier.weight(1f))
             }
         }
         item {
-            Card(Modifier.fillMaxWidth().padding(15.dp), shape = RoundedCornerShape(20.dp)) {
-                Column(Modifier.padding(17.dp)) {
-                    Text("SPACE MICROBIOLOGY", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold, fontSize = 10.sp)
-                    Text("Life beyond Earth", fontSize = 21.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
-                    Text("Explore ISS, lunar and Mars scenarios. Validated organism-specific predictions are not yet connected.", color = MaterialTheme.colorScheme.onSurface.copy(alpha = .7f), fontSize = 12.sp)
+            Card(Modifier.fillMaxWidth().padding(15.dp).clickable { labs() }, colors = CardDefaults.cardColors(containerColor = Color(0xFFECE8F1)), shape = RoundedCornerShape(20.dp)) {
+                Column(Modifier.padding(18.dp)) {
+                    Text("SPACE MICROBIOLOGY", color = Forest, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.3.sp)
+                    Text("Life beyond Earth", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Ink)
+                    Text("Explore ISS, lunar and Mars scenarios, including microgravity and extreme environments.", color = Ink.copy(alpha = .75f), fontSize = 12.sp)
+                    Text("Explore space lab  ↗", color = Forest, fontWeight = FontWeight.Bold, fontSize = 12.sp, modifier = Modifier.padding(top = 12.dp))
                 }
             }
         }
-        item { Text("Scientific integrity: starter profiles are catalogue examples, not complete datasets. Predictions require sourced parameters and experimental validation.", Modifier.padding(horizontal = 20.dp), color = MaterialTheme.colorScheme.onBackground.copy(alpha = .65f), fontSize = 11.sp) }
+        item { Text("Scientific integrity: starter profiles are catalogue examples. Predictions require sourced parameters and experimental validation.", Modifier.padding(horizontal = 20.dp), color = Muted, fontSize = 10.sp) }
     }
 }
 
@@ -213,34 +216,81 @@ private fun DetailScreen(mod: Modifier, m: Microbe, back: () -> Unit) {
 
 @Composable
 private fun LabsScreen(mod: Modifier, mode: String, setMode: (String) -> Unit, env: String, setEnv: (String) -> Unit, temp: Float, setTemp: (Float) -> Unit, ph: Float, setPh: (Float) -> Unit, organism: String) {
-    Column(mod.fillMaxSize().verticalScroll(rememberScrollState()).padding(17.dp)) {
-        Heading("Scenario workspace", "Simulation labs")
-        Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-            listOf("Growth", "Space").forEach { FilterChip(selected = mode == it, onClick = { setMode(it) }, label = { Text(it + " lab") }) }
-        }
-        if (mode == "Space") {
-            Text("Environment", fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 12.dp))
-            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                listOf("ISS", "Moon", "Mars").forEach { FilterChip(selected = env == it, onClick = { setEnv(it) }, label = { Text(it) }) }
+    var light by remember { mutableFloatStateOf(50f) }
+    var salinity by remember { mutableFloatStateOf(1f) }
+    var radiation by remember { mutableFloatStateOf(20f) }
+    var gravity by remember { mutableFloatStateOf(0.01f) }
+    var pressure by remember { mutableFloatStateOf(101f) }
+    var water by remember { mutableFloatStateOf(50f) }
+    val spaceMode = mode == "Space"
+    val tempRange = if (spaceMode) -100f..50f else 0f..50f
+    Column(mod.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 17.dp)) {
+        Heading("Interactive workspace", "Simulation lab")
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf("Growth", "Space").forEach { item ->
+                FilterChip(selected = mode == item, onClick = { setMode(item) }, label = { Text(item + " lab") })
             }
-            Text(when(env) { "ISS" -> "Orbital microgravity scenario"; "Moon" -> "Lunar surface scenario"; else -> "Martian surface scenario" }, color = MaterialTheme.colorScheme.onBackground.copy(alpha = .7f), fontSize = 12.sp)
         }
-        Card(Modifier.fillMaxWidth().padding(top = 14.dp), shape = RoundedCornerShape(18.dp)) {
-            Column(Modifier.padding(17.dp)) {
-                Text("SELECTED ORGANISM", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold, fontSize = 10.sp)
-                Text(organism, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
-                Spacer(Modifier.height(12.dp))
+        if (spaceMode) {
+            Text("MISSION ENVIRONMENT", color = MaterialTheme.colorScheme.primary, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.3.sp, modifier = Modifier.padding(top = 20.dp, bottom = 8.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                listOf("ISS", "Moon", "Mars").forEach { item ->
+                    FilterChip(selected = env == item, onClick = {
+                        setEnv(item)
+                        when(item) {
+                            "ISS" -> { setTemp(22f); gravity = 0.01f; pressure = 101f; radiation = 20f; water = 50f }
+                            "Moon" -> { setTemp(-20f); gravity = 0.16f; pressure = 0f; radiation = 80f; water = 1f }
+                            else -> { setTemp(-30f); gravity = 0.38f; pressure = 0.6f; radiation = 65f; water = 5f }
+                        }
+                    }, label = { Text(item) })
+                }
+            }
+            Text(when(env) { "ISS" -> "Orbital laboratory · microgravity scenario"; "Moon" -> "Lunar surface · low gravity scenario"; else -> "Martian surface · reduced pressure scenario" }, color = MaterialTheme.colorScheme.onBackground.copy(alpha = .7f), fontSize = 12.sp)
+        } else {
+            Text("Adjust culture conditions to explore an educational scenario.", color = MaterialTheme.colorScheme.onBackground.copy(alpha = .7f), fontSize = 12.sp, modifier = Modifier.padding(top = 10.dp))
+        }
+        Card(Modifier.fillMaxWidth().padding(top = 16.dp), shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = if (spaceMode) Color(0xFFECE8F1) else MaterialTheme.colorScheme.surface)) {
+            Column(Modifier.padding(19.dp)) {
+                Text("ORGANISM IN FOCUS", color = Forest, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
+                Text(organism, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Ink)
+                HorizontalDivider(Modifier.padding(top = 13.dp), color = Ink.copy(alpha = .1f))
+                Text(if (spaceMode) "ENVIRONMENTAL CONTROLS" else "CULTURE CONDITIONS", color = Forest, fontSize = 10.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 13.dp))
                 Text("Temperature · " + temp.toInt() + " °C", fontWeight = FontWeight.SemiBold)
-                Slider(temp, setTemp, valueRange = -100f..100f)
-                Text("pH · " + "%.1f".format(ph), fontWeight = FontWeight.SemiBold)
-                Slider(ph, setPh, valueRange = 0f..14f)
+                Slider(value = temp.coerceIn(tempRange.start, tempRange.endInclusive), onValueChange = setTemp, valueRange = tempRange)
+                if (!spaceMode) {
+                    Text("pH · " + "%.1f".format(ph), fontWeight = FontWeight.SemiBold)
+                    Slider(value = ph, onValueChange = setPh, valueRange = 4f..10f)
+                    Text("Light intensity · " + light.toInt() + "%", fontWeight = FontWeight.SemiBold)
+                    Slider(value = light, onValueChange = { light = it }, valueRange = 0f..100f)
+                    Text("Salinity · " + "%.1f".format(salinity) + " PSU", fontWeight = FontWeight.SemiBold)
+                    Slider(value = salinity, onValueChange = { salinity = it }, valueRange = 0f..10f)
+                } else {
+                    Text("Radiation exposure · " + radiation.toInt() + " relative units", fontWeight = FontWeight.SemiBold)
+                    Slider(value = radiation, onValueChange = { radiation = it }, valueRange = 0f..100f)
+                    Text("Gravity · " + "%.2f".format(gravity) + " g", fontWeight = FontWeight.SemiBold)
+                    Slider(value = gravity, onValueChange = { gravity = it }, valueRange = 0f..1f)
+                    Text("Pressure · " + pressure.toInt() + " kPa (scenario)", fontWeight = FontWeight.SemiBold)
+                    Slider(value = pressure, onValueChange = { pressure = it }, valueRange = 0f..110f)
+                    Text("Available water · " + water.toInt() + "%", fontWeight = FontWeight.SemiBold)
+                    Slider(value = water, onValueChange = { water = it }, valueRange = 0f..100f)
+                }
+                TextButton(onClick = {
+                    if (spaceMode) {
+                        when(env) {
+                            "ISS" -> { setTemp(22f); gravity = 0.01f; pressure = 101f; radiation = 20f; water = 50f }
+                            "Moon" -> { setTemp(-20f); gravity = 0.16f; pressure = 0f; radiation = 80f; water = 1f }
+                            else -> { setTemp(-30f); gravity = 0.38f; pressure = 0.6f; radiation = 65f; water = 5f }
+                        }
+                    } else { setTemp(25f); setPh(7f); light = 50f; salinity = 1f }
+                }, modifier = Modifier.align(Alignment.End)) { Icon(Icons.Default.Refresh, null); Text("Reset scenario") }
             }
         }
-        Card(Modifier.fillMaxWidth().padding(top = 13.dp), colors = CardDefaults.cardColors(containerColor = Sage), shape = RoundedCornerShape(18.dp)) {
-            Column(Modifier.padding(16.dp)) {
-                Text("MODEL STATUS", color = Forest, fontWeight = FontWeight.Bold, fontSize = 10.sp)
-                Text("Scenario settings captured", color = Ink, fontWeight = FontWeight.Bold, fontSize = 18.sp)
-                Text("Growth probability and survival percentages are not shown until validated organism-specific models and source datasets are connected.", color = Ink, fontSize = 12.sp)
+        Card(Modifier.fillMaxWidth().padding(top = 14.dp, bottom = 24.dp), colors = CardDefaults.cardColors(containerColor = Sage), shape = RoundedCornerShape(20.dp)) {
+            Column(Modifier.padding(18.dp)) {
+                Text("MODEL STATUS", color = Forest, fontWeight = FontWeight.Bold, fontSize = 10.sp, letterSpacing = 1.2.sp)
+                Text("Scenario settings captured", color = Ink, fontWeight = FontWeight.Bold, fontSize = 19.sp)
+                Text("Your environmental inputs are captured for this session. Validated organism-specific growth and survival predictions will appear only when suitable experimental models and source datasets are connected.", color = Ink, fontSize = 12.sp, lineHeight = 19.sp, modifier = Modifier.padding(top = 7.dp))
+                Text("Scenario configurator · Not a validated biological forecast", color = Forest, fontSize = 10.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 10.dp))
             }
         }
     }
