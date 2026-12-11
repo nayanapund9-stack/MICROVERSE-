@@ -5,6 +5,7 @@ import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -22,6 +23,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -79,6 +82,7 @@ private fun MicroverseApp() {
     var query by remember { mutableStateOf("") }
     var group by remember { mutableStateOf("All") }
     var selected by remember { mutableStateOf<Microbe?>(null) }
+    var selectedOrganism by remember { mutableStateOf(microbes.first()) }
     var temp by remember { mutableFloatStateOf(25f) }
     var ph by remember { mutableFloatStateOf(7f) }
     var labMode by remember { mutableStateOf("Growth") }
@@ -110,11 +114,26 @@ private fun MicroverseApp() {
         ) { pad ->
             when (tab) {
                 "Home" -> HomeScreen(Modifier.padding(pad), { tab = "Explorer" }, { tab = "Labs" })
-                "Explorer" -> if (selected == null) ExplorerScreen(Modifier.padding(pad), query, { query = it }, group, { group = it }, visible) { selected = it } else DetailScreen(Modifier.padding(pad), selected!!) { selected = null }
+                "Explorer" -> if (selected == null) ExplorerScreen(Modifier.padding(pad), query, { query = it }, group, { group = it }, visible) { selectedOrganism = it; selected = it } else DetailScreen(Modifier.padding(pad), selected!!) { selected = null }
                 "Labs" -> LabsScreen(Modifier.padding(pad), labMode, { labMode = it }, environment, { environment = it }, temp, { temp = it }, ph, { ph = it }, selected?.name ?: "Anabaena sp.")
                 else -> ResearchScreen(Modifier.padding(pad), note, { note = it })
             }
         }
+    }
+}
+
+@Composable
+private fun MicroverseLogo(modifier: Modifier = Modifier) {
+    Canvas(modifier.background(Color(0xFFE5EBDD), RoundedCornerShape(14.dp)).padding(4.dp)) {
+        val cx = size.width / 2f
+        val cy = size.height / 2f
+        drawCircle(color = Color(0xFF315B45), radius = size.minDimension * .43f, style = Stroke(width = size.minDimension * .055f))
+        drawLine(Color(0xFF315B45), androidx.compose.ui.geometry.Offset(cx, cy + size.height*.23f), androidx.compose.ui.geometry.Offset(cx, cy - size.height*.16f), strokeWidth = size.minDimension*.055f, cap = StrokeCap.Round)
+        drawLine(Color(0xFF315B45), androidx.compose.ui.geometry.Offset(cx, cy), androidx.compose.ui.geometry.Offset(cx-size.width*.19f, cy-size.height*.14f), strokeWidth = size.minDimension*.05f, cap = StrokeCap.Round)
+        drawLine(Color(0xFF315B45), androidx.compose.ui.geometry.Offset(cx, cy-size.height*.08f), androidx.compose.ui.geometry.Offset(cx+size.width*.19f, cy-size.height*.22f), strokeWidth = size.minDimension*.05f, cap = StrokeCap.Round)
+        drawCircle(Color(0xFF315B45), radius = size.minDimension*.09f, center = androidx.compose.ui.geometry.Offset(cx, cy+size.height*.22f))
+        drawCircle(Color(0xFF315B45), radius = size.minDimension*.075f, center = androidx.compose.ui.geometry.Offset(cx-size.width*.21f, cy-size.height*.16f))
+        drawCircle(Color(0xFF315B45), radius = size.minDimension*.075f, center = androidx.compose.ui.geometry.Offset(cx+size.width*.21f, cy-size.height*.24f))
     }
 }
 
@@ -215,13 +234,14 @@ private fun DetailScreen(mod: Modifier, m: Microbe, back: () -> Unit) {
 }
 
 @Composable
-private fun LabsScreen(mod: Modifier, mode: String, setMode: (String) -> Unit, env: String, setEnv: (String) -> Unit, temp: Float, setTemp: (Float) -> Unit, ph: Float, setPh: (Float) -> Unit, organism: String) {
+private fun LabsScreen(mod: Modifier, mode: String, setMode: (String) -> Unit, env: String, setEnv: (String) -> Unit, temp: Float, setTemp: (Float) -> Unit, ph: Float, setPh: (Float) -> Unit, organism: Microbe, setOrganism: (Microbe) -> Unit) {
     var light by remember { mutableFloatStateOf(50f) }
     var salinity by remember { mutableFloatStateOf(1f) }
     var radiation by remember { mutableFloatStateOf(20f) }
     var gravity by remember { mutableFloatStateOf(0.01f) }
     var pressure by remember { mutableFloatStateOf(101f) }
     var water by remember { mutableFloatStateOf(50f) }
+    var organismMenu by remember { mutableStateOf(false) }
     val spaceMode = mode == "Space"
     val tempRange = if (spaceMode) -100f..50f else 0f..50f
     Column(mod.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 17.dp)) {
@@ -252,7 +272,21 @@ private fun LabsScreen(mod: Modifier, mode: String, setMode: (String) -> Unit, e
         Card(Modifier.fillMaxWidth().padding(top = 16.dp), shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = if (spaceMode) Color(0xFFECE8F1) else MaterialTheme.colorScheme.surface)) {
             Column(Modifier.padding(19.dp)) {
                 Text("ORGANISM IN FOCUS", color = Forest, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
-                Text(organism, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Ink)
+                Box {
+                    TextButton(onClick = { organismMenu = true }, contentPadding = PaddingValues(horizontal = 0.dp, vertical = 4.dp)) {
+                        Text(organism.name, fontSize = 19.sp, fontWeight = FontWeight.Bold, color = Ink)
+                        Icon(Icons.Default.ArrowDropDown, null, tint = Forest)
+                    }
+                    DropdownMenu(expanded = organismMenu, onDismissRequest = { organismMenu = false }) {
+                        microbes.forEach { candidate ->
+                            DropdownMenuItem(text = { Column {
+                                Text(candidate.name, fontWeight = FontWeight.SemiBold)
+                                Text(candidate.group + " · " + candidate.type, fontSize = 10.sp, color = Muted)
+                            } }, onClick = { setOrganism(candidate); organismMenu = false })
+                        }
+                    }
+                }
+                Text("Choose an organism for this scenario", color = Muted, fontSize = 10.sp)
                 HorizontalDivider(Modifier.padding(top = 13.dp), color = Ink.copy(alpha = .1f))
                 Text(if (spaceMode) "ENVIRONMENTAL CONTROLS" else "CULTURE CONDITIONS", color = Forest, fontSize = 10.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 13.dp))
                 Text("Temperature · " + temp.toInt() + " °C", fontWeight = FontWeight.SemiBold)
