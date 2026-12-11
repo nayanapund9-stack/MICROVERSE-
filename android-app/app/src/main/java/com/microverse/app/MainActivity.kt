@@ -245,6 +245,7 @@ private fun ExplorerScreen(mod: Modifier, query: String, setQuery: (String) -> U
 
 @Composable
 private fun DetailScreen(mod: Modifier, m: Microbe, back: () -> Unit) {
+    val context = LocalContext.current
     Column(mod.fillMaxSize()) {
         TextButton(onClick = back) { Icon(Icons.Default.ArrowBack, null); Text(" Explorer") }
         Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
@@ -256,6 +257,18 @@ private fun DetailScreen(mod: Modifier, m: Microbe, back: () -> Unit) {
             Text(m.summary, color = MaterialTheme.colorScheme.onBackground)
             Text("DATA STATUS", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 18.dp))
             Text("Starter profile. Genome accessions and experimental measurements are not yet linked. Missing scientific values are not invented.", color = MaterialTheme.colorScheme.onBackground)
+            Text("SOURCE DISCOVERY", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 18.dp))
+            Text("Open live literature and taxonomy searches for this organism. Search results are external sources and should be checked for strain-level relevance.", color = MaterialTheme.colorScheme.onBackground, fontSize = 12.sp)
+            Row(Modifier.fillMaxWidth().padding(vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(onClick = {
+                    val url = "https://pubmed.ncbi.nlm.nih.gov/?term=" + Uri.encode(m.name)
+                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+                }, modifier = Modifier.weight(1f), shape = RoundedCornerShape(11.dp)) { Text("Find papers", fontSize = 11.sp) }
+                OutlinedButton(onClick = {
+                    val url = "https://www.ncbi.nlm.nih.gov/taxonomy/?term=" + Uri.encode(m.name)
+                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+                }, modifier = Modifier.weight(1f), shape = RoundedCornerShape(11.dp)) { Text("NCBI taxonomy", fontSize = 11.sp) }
+            }
         }
     }
 }
