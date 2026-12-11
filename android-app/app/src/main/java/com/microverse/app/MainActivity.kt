@@ -95,9 +95,12 @@ private fun MicroverseApp() {
             containerColor = MaterialTheme.colorScheme.background,
             topBar = {
                 Row(Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface).statusBarsPadding().padding(horizontal = 20.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text("✳  MICROVERSE", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
-                        Text("MICROBIAL SYSTEMS EXPLORER", color = MaterialTheme.colorScheme.onSurface.copy(alpha = .6f), fontSize = 9.sp, letterSpacing = 1.sp)
+                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
+                        MicroverseLogo(Modifier.size(38.dp))
+                        Column(Modifier.padding(start = 10.dp)) {
+                            Text("MICROVERSE", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold, letterSpacing = 2.sp, fontSize = 16.sp)
+                            Text("Explore. Stimulate. Discover.", color = MaterialTheme.colorScheme.onSurface.copy(alpha = .65f), fontSize = 9.sp, letterSpacing = .35.sp)
+                        }
                     }
                     IconButton(onClick = { dark = !dark }) { Icon(if (dark) Icons.Default.LightMode else Icons.Default.DarkMode, "Toggle theme") }
                 }
@@ -115,7 +118,7 @@ private fun MicroverseApp() {
             when (tab) {
                 "Home" -> HomeScreen(Modifier.padding(pad), { tab = "Explorer" }, { tab = "Labs" })
                 "Explorer" -> if (selected == null) ExplorerScreen(Modifier.padding(pad), query, { query = it }, group, { group = it }, visible) { selectedOrganism = it; selected = it } else DetailScreen(Modifier.padding(pad), selected!!) { selected = null }
-                "Labs" -> LabsScreen(Modifier.padding(pad), labMode, { labMode = it }, environment, { environment = it }, temp, { temp = it }, ph, { ph = it }, selected?.name ?: "Anabaena sp.")
+                "Labs" -> LabsScreen(Modifier.padding(pad), labMode, { labMode = it }, environment, { environment = it }, temp, { temp = it }, ph, { ph = it }, selectedOrganism, { selectedOrganism = it })
                 else -> ResearchScreen(Modifier.padding(pad), note, { note = it })
             }
         }
@@ -150,7 +153,8 @@ private fun HomeScreen(mod: Modifier, explore: () -> Unit, labs: () -> Unit) {
     LazyColumn(mod.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
         item {
             Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp).background(Sage, RoundedCornerShape(24.dp)).padding(23.dp)) {
-                Text("MICROBIAL RESEARCH WORKSPACE", color = Forest, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
+                Text("MICROVERSE", color = Forest, fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+                Text("Explore. Stimulate. Discover.", color = Forest.copy(alpha = .8f), fontSize = 10.sp, fontWeight = FontWeight.SemiBold, letterSpacing = .5.sp)
                 Spacer(Modifier.height(14.dp))
                 Text("Explore living\nsystems.", color = Ink, fontSize = 34.sp, lineHeight = 39.sp, fontWeight = FontWeight.Bold)
                 Text("A small world of complex possibilities. Explore organisms, configure environmental scenarios and connect with scientific repositories.", color = Muted, fontSize = 13.sp, lineHeight = 20.sp, modifier = Modifier.padding(top = 10.dp))
