@@ -25,6 +25,7 @@ APK output: `android-app/app/build/outputs/apk/debug/app-debug.apk`.
 - Six catalogue groups: Bacteria, Archaea, Fungi, Microalgae, Protozoa and Viruses.
 - 24 starter organism records and individual catalogue profiles.
 - Organism comparison workspace.
+- Growth & Viability data workspace with curated public experimental sources; native in-app dataset parsing/caching and measured chart rendering remain a required release milestone.
 - Growth and Space Lab scenario controls.
 - Space research mission areas: microgravity biology, radiation biology, space agriculture and planetary protection.
 - Research repository links, organism-specific PubMed and NCBI taxonomy searches, and a locally saved research notebook.
