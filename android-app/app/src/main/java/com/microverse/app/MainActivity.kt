@@ -276,6 +276,7 @@ private fun DetailScreen(mod: Modifier, m: Microbe, back: () -> Unit) {
 
 @Composable
 private fun LabsScreen(mod: Modifier, mode: String, setMode: (String) -> Unit, env: String, setEnv: (String) -> Unit, temp: Float, setTemp: (Float) -> Unit, ph: Float, setPh: (Float) -> Unit, organism: Microbe, setOrganism: (Microbe) -> Unit) {
+    val context = LocalContext.current
     var light by remember { mutableFloatStateOf(50f) }
     var salinity by remember { mutableFloatStateOf(1f) }
     var radiation by remember { mutableFloatStateOf(20f) }
@@ -378,6 +379,46 @@ private fun LabsScreen(mod: Modifier, mode: String, setMode: (String) -> Unit, e
                     } else { setTemp(25f); setPh(7f); light = 50f; salinity = 1f }
                 }, modifier = Modifier.align(Alignment.End)) { Icon(Icons.Default.Refresh, null); Text("Reset scenario") }
             }
+        }
+        if (!spaceMode) {
+            Text("GROWTH & VIABILITY DATA", color = MaterialTheme.colorScheme.primary, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp, modifier = Modifier.padding(top = 18.dp, bottom = 8.dp))
+            Text("Open published experimental datasets with measured growth curves and, where reported, viable-count data. Each study has its own strain and culture conditions; do not treat it as a universal species profile.", color = MaterialTheme.colorScheme.onBackground.copy(alpha = .72f), fontSize = 11.sp, lineHeight = 16.sp)
+            Card(Modifier.fillMaxWidth().padding(top = 9.dp), shape = RoundedCornerShape(16.dp)) {
+                Column(Modifier.padding(14.dp)) {
+                    Text("mGrowthDB · public microbial growth database", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                    Text("7,749 public data traces across 999 experiments. Supports visualization, comparison and downloads; available measurements include optical density, CFU, flow cytometry and other methods.", color = MaterialTheme.colorScheme.onSurface.copy(alpha = .72f), fontSize = 11.sp, lineHeight = 16.sp, modifier = Modifier.padding(top = 5.dp))
+                    Button(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://mgrowthdb.gbiomed.kuleuven.be/search/"))) }, modifier = Modifier.padding(top = 8.dp), shape = RoundedCornerShape(10.dp)) { Text("Browse growth & viability datasets") }
+                }
+            }
+            Card(Modifier.fillMaxWidth().padding(top = 8.dp), shape = RoundedCornerShape(16.dp)) {
+                Column(Modifier.padding(14.dp)) {
+                    Text("E. coli BW25113 · growth curves", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                    Text("mGrowthDB study SMGDB00000021. OD600 time-series from defined-medium experiments; open its visualization page to inspect and compare measured curves.", color = MaterialTheme.colorScheme.onSurface.copy(alpha = .72f), fontSize = 11.sp, lineHeight = 16.sp, modifier = Modifier.padding(top = 5.dp))
+                    OutlinedButton(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://mgrowthdb.gbiomed.kuleuven.be/study/SMGDB00000021/visualize/"))) }, modifier = Modifier.padding(top = 8.dp), shape = RoundedCornerShape(10.dp)) { Text("View measured growth graphs") }
+                }
+            }
+            Card(Modifier.fillMaxWidth().padding(top = 8.dp), shape = RoundedCornerShape(16.dp)) {
+                Column(Modifier.padding(14.dp)) {
+                    Text("Growth + viable plate counts", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                    Text("mGrowthDB study SMGDB00000031 includes OD600, pH and plate-count measurements (CFU/mL), including E. coli NCM3722 and other bacterial strains. This is the viability dataset entry; strain-level details must be checked before comparison.", color = MaterialTheme.colorScheme.onSurface.copy(alpha = .72f), fontSize = 11.sp, lineHeight = 16.sp, modifier = Modifier.padding(top = 5.dp))
+                    OutlinedButton(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://mgrowthdb.gbiomed.kuleuven.be/search/"))) }, modifier = Modifier.padding(top = 8.dp), shape = RoundedCornerShape(10.dp)) { Text("Find study SMGDB00000031") }
+                }
+            }
+            Card(Modifier.fillMaxWidth().padding(top = 8.dp), shape = RoundedCornerShape(16.dp)) {
+                Column(Modifier.padding(14.dp)) {
+                    Text("Space microbiology · NASA OSDR", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                    Text("OSD-628 reports Penicillium rubens biofilm formation, growth and gene expression under different materials and environmental conditions in microgravity. OSD-728 covers simulated-microgravity stress responses in E. coli (omics data, not a direct viability curve).", color = MaterialTheme.colorScheme.onSurface.copy(alpha = .72f), fontSize = 11.sp, lineHeight = 16.sp, modifier = Modifier.padding(top = 5.dp))
+                    OutlinedButton(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://osdr.nasa.gov/bio/repo/search"))) }, modifier = Modifier.padding(top = 8.dp), shape = RoundedCornerShape(10.dp)) { Text("Explore NASA space-biology datasets") }
+                }
+            }
+            Card(Modifier.fillMaxWidth().padding(top = 8.dp), shape = RoundedCornerShape(16.dp)) {
+                Column(Modifier.padding(14.dp)) {
+                    Text("Multi-species growth dataset", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                    Text("11,686 growth curves across six bacterial species and hundreds of defined media, including E. coli and Lactiplantibacillus plantarum. Published in Scientific Data (2026); data are hosted on Figshare.", color = MaterialTheme.colorScheme.onSurface.copy(alpha = .72f), fontSize = 11.sp, lineHeight = 16.sp, modifier = Modifier.padding(top = 5.dp))
+                    OutlinedButton(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.nature.com/articles/s41597-026-07990-x"))) }, modifier = Modifier.padding(top = 8.dp), shape = RoundedCornerShape(10.dp)) { Text("View dataset publication") }
+                }
+            }
+            Text("Graph integrity: MICROVERSE must plot raw or processed experimental measurements with their units, replicates and source metadata. OD600 is a turbidity proxy, not a direct viable-cell count. CFU/mL or another validated viability assay must be shown separately. No synthetic curve is presented as experimental evidence.", color = MaterialTheme.colorScheme.onBackground.copy(alpha = .72f), fontSize = 10.sp, lineHeight = 15.sp, modifier = Modifier.padding(top = 10.dp, bottom = 4.dp))
         }
         Card(Modifier.fillMaxWidth().padding(top = 14.dp, bottom = 24.dp), colors = CardDefaults.cardColors(containerColor = Sage), shape = RoundedCornerShape(20.dp)) {
             Column(Modifier.padding(18.dp)) {
