@@ -16,7 +16,8 @@
 ## Application sections
 1. Explorer: six life groups (Bacteria, Archaea, Fungi, Microalgae, Protozoa, Viruses), at least 24 starter organism records, search, individual profiles and source discovery.
 2. Compare: choose two or more organisms and compare taxonomy/group, organism type, profile summaries and sourced characteristics. Quantitative comparisons require comparable data.
-3. Simulation: growth scenario workspace with temperature, pH, light and salinity controls, results/visualizations only where a documented model supports them.
+3. Growth & Viability: a mandatory core workspace with real organism/strain-specific growth-versus-time and viability-versus-time graphs from traceable experimental datasets. Include raw replicate traces, units, assay types, environmental metadata, uncertainty where supported, source DOI/accession and license. OD600 growth curves and CFU/live-cell viability must remain distinct; OD600 alone must never be labelled viability. Provide organism comparison only for compatible strains, assays, units and conditions. No synthetic points may be presented as observations.
+4. Simulation: growth scenario workspace with temperature, pH, light and salinity controls, results/visualizations only where a documented model supports them.
 4. Space Lab: ISS, Moon and Mars scenarios; microgravity/gravity, radiation-stress setting, temperature, pressure and water controls; space biology, radiation biology, space agriculture and planetary protection mission areas.
 5. Research: links to scientific repositories and literature, source tracking, research notes and dataset discovery.
 
