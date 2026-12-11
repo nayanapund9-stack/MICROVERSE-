@@ -25,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -137,16 +138,28 @@ private fun MicroverseApp() {
 
 @Composable
 private fun MicroverseLogo(modifier: Modifier = Modifier) {
-    Canvas(modifier.background(Color(0xFFE5EBDD), RoundedCornerShape(14.dp)).padding(4.dp)) {
+    Canvas(modifier.background(Color(0xFF123D2D), RoundedCornerShape(14.dp)).padding(4.dp)) {
         val cx = size.width / 2f
         val cy = size.height / 2f
-        drawCircle(color = Color(0xFF315B45), radius = size.minDimension * .43f, style = Stroke(width = size.minDimension * .055f))
-        drawLine(Color(0xFF315B45), androidx.compose.ui.geometry.Offset(cx, cy + size.height*.23f), androidx.compose.ui.geometry.Offset(cx, cy - size.height*.16f), strokeWidth = size.minDimension*.055f, cap = StrokeCap.Round)
-        drawLine(Color(0xFF315B45), androidx.compose.ui.geometry.Offset(cx, cy), androidx.compose.ui.geometry.Offset(cx-size.width*.19f, cy-size.height*.14f), strokeWidth = size.minDimension*.05f, cap = StrokeCap.Round)
-        drawLine(Color(0xFF315B45), androidx.compose.ui.geometry.Offset(cx, cy-size.height*.08f), androidx.compose.ui.geometry.Offset(cx+size.width*.19f, cy-size.height*.22f), strokeWidth = size.minDimension*.05f, cap = StrokeCap.Round)
-        drawCircle(Color(0xFF315B45), radius = size.minDimension*.09f, center = androidx.compose.ui.geometry.Offset(cx, cy+size.height*.22f))
-        drawCircle(Color(0xFF315B45), radius = size.minDimension*.075f, center = androidx.compose.ui.geometry.Offset(cx-size.width*.21f, cy-size.height*.16f))
-        drawCircle(Color(0xFF315B45), radius = size.minDimension*.075f, center = androidx.compose.ui.geometry.Offset(cx+size.width*.21f, cy-size.height*.24f))
+        val r = size.minDimension * .30f
+        drawCircle(Color(0xFF9FCB68), radius = r, center = androidx.compose.ui.geometry.Offset(cx, cy))
+        drawCircle(Color(0xFF315B45), radius = r * .88f, center = androidx.compose.ui.geometry.Offset(cx, cy))
+        // Tiny microbial forms inside the planet.
+        listOf(
+            androidx.compose.ui.geometry.Offset(cx-r*.45f, cy-r*.18f),
+            androidx.compose.ui.geometry.Offset(cx+r*.28f, cy-r*.42f),
+            androidx.compose.ui.geometry.Offset(cx+r*.38f, cy+r*.30f),
+            androidx.compose.ui.geometry.Offset(cx-r*.20f, cy+r*.42f)
+        ).forEachIndexed { index, point ->
+            drawCircle(if (index % 2 == 0) Color(0xFFC7E58B) else Color(0xFF77B95D), radius = r*.12f, center = point)
+        }
+        // Golden orbital ring.
+        rotate(-24f, pivot = androidx.compose.ui.geometry.Offset(cx, cy)) {
+            drawOval(Color(0xFFD5D879), topLeft = androidx.compose.ui.geometry.Offset(cx-r*1.65f, cy-r*.43f), size = androidx.compose.ui.geometry.Size(r*3.3f, r*.86f), style = Stroke(width = size.minDimension*.055f))
+        }
+        // Botanical leaves at the base.
+        drawOval(Color(0xFF9FCB68), topLeft = androidx.compose.ui.geometry.Offset(cx-r*1.55f, cy+r*.55f), size = androidx.compose.ui.geometry.Size(r*1.05f, r*.36f))
+        drawOval(Color(0xFF6DAD55), topLeft = androidx.compose.ui.geometry.Offset(cx+r*.48f, cy+r*.55f), size = androidx.compose.ui.geometry.Size(r*1.05f, r*.36f))
     }
 }
 
