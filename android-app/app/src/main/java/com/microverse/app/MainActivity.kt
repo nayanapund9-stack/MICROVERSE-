@@ -396,6 +396,7 @@ private fun LabsHubScreen(mod: Modifier, mode: String, setMode: (String) -> Unit
                     Text("Reset conditions", color = MaterialTheme.colorScheme.primary, modifier = Modifier.align(Alignment.End).clickable { temp = 25f; ph = 7f; salinity = 1f; radiation = 20f; pressure = 101f; gravity = 1f; water = 50f; light = 50f }.padding(8.dp), fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 }
             }
+            if (!space && !earth && !compare) { PublishedGrowthDatasetCard() }
             Card(Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 24.dp), colors = CardDefaults.cardColors(containerColor = Sage), shape = RoundedCornerShape(18.dp)) {
                 Column(Modifier.padding(16.dp)) {
                     Text("SCIENTIFIC STATUS", color = Forest, fontWeight = FontWeight.Bold, fontSize = 10.sp)
@@ -618,7 +619,6 @@ private fun LabsScreen(mod: Modifier, mode: String, setMode: (String) -> Unit, e
                 }, modifier = Modifier.align(Alignment.End)) { Icon(Icons.Default.Refresh, null); Text("Reset scenario") }
             }
         }
-        if (!space && !earth && !compare) { PublishedGrowthDatasetCard() }
         Card(Modifier.fillMaxWidth().padding(top = 14.dp, bottom = 24.dp), colors = CardDefaults.cardColors(containerColor = Sage), shape = RoundedCornerShape(20.dp)) {
             Column(Modifier.padding(18.dp)) {
                 Text("MODEL STATUS", color = Forest, fontWeight = FontWeight.Bold, fontSize = 10.sp, letterSpacing = 1.2.sp)
