@@ -86,6 +86,137 @@ private val microbes = listOf(
     Microbe("Euglena gracilis", "Protozoa", "Flagellate", "A photosynthetic flagellate studied in cell biology and environmental responses."),
     Microbe("Tetrahymena thermophila", "Protozoa", "Ciliate", "A ciliate model used in genetics, cell biology and genome research.")
 )
+
+private fun profileSections(m: Microbe): List<Pair<String, String>> {
+    val common = when (m.name) {
+        "Anabaena sp." -> listOf(
+            "CLASSIFICATION" to "Domain Bacteria · Phylum Cyanobacteriota · Class Cyanophyceae. Anabaena is a genus of filamentous, oxygenic cyanobacteria; species-level identification requires microscopy and/or sequence data.",
+            "MORPHOLOGY" to "Unbranched filaments of bead-like vegetative cells. Some species form larger, thick-walled heterocysts for nitrogen fixation and akinetes for persistence.",
+            "HABITAT" to "Freshwater, wet soils and symbiotic associations. Distribution and bloom formation depend on nutrients, temperature, light and hydrology.",
+            "METABOLISM" to "Oxygenic photosynthesis fixes inorganic carbon. Heterocyst-forming species can fix atmospheric nitrogen using nitrogenase in specialized cells.",
+            "GROWTH CONDITIONS" to "Photoautotrophic growth requires light, inorganic carbon, water and mineral nutrients. Temperature, pH, nitrogen availability and strain identity strongly affect growth.",
+            "STRESS & SPACE RESEARCH" to "Cyanobacteria are studied for closed-loop life-support concepts, oxygen production and resource cycling. Space performance must be evaluated strain by strain; terrestrial stress tolerance is not proof of Mars survival.",
+            "RESEARCH NOTES" to "The catalogue entry is genus-level, not a verified strain record. Link a culture-collection identifier or genome accession before treating measurements as organism-specific."
+        )
+        "Deinococcus radiodurans" -> listOf(
+            "CLASSIFICATION" to "Domain Bacteria · Phylum Deinococcota · Class Deinococci · Order Deinococcales.",
+            "MORPHOLOGY" to "Typically spherical cells occurring in pairs or tetrads; a Gram-positive cell-envelope organization and distinctive pigmentation are commonly described.",
+            "HABITAT" to "Isolated from diverse environmental materials, including soil, dust and irradiated or desiccated samples. Isolation source does not imply that a site is uniformly radioactive.",
+            "METABOLISM" to "Heterotrophic, generally aerobic metabolism; uses organic substrates for energy and carbon.",
+            "GROWTH CONDITIONS" to "Laboratory growth is commonly studied under moderate temperatures and nutrient-rich media. Exact optima vary by strain and medium.",
+            "STRESS & SPACE RESEARCH" to "A model for studying survival after ionizing radiation and desiccation. Research focuses on protection from oxidative damage, manganese-associated antioxidant chemistry, protein protection and efficient DNA repair.",
+            "RESEARCH NOTES" to "Useful for comparative astrobiology questions, but a laboratory stress-resistance phenotype does not establish survival on Mars or in the Chernobyl environment. See PubMed and NCBI genome records for strain-specific evidence."
+        )
+        "Escherichia coli" -> listOf(
+            "CLASSIFICATION" to "Domain Bacteria · Phylum Pseudomonadota · Class Gammaproteobacteria · Family Enterobacteriaceae.",
+            "MORPHOLOGY" to "Gram-negative, non-spore-forming rods; motility and surface structures vary among strains.",
+            "HABITAT" to "Commonly associated with the intestinal tract of warm-blooded animals; environmental isolates also occur in water and soil.",
+            "METABOLISM" to "Facultative anaerobe with versatile respiratory and fermentative pathways; widely used in molecular genetics.",
+            "GROWTH CONDITIONS" to "Growth depends on strain, medium, temperature, pH and oxygen availability. Laboratory reference strains are not interchangeable with clinical isolates.",
+            "STRESS & SPACE RESEARCH" to "Used in spaceflight studies of microbial physiology, gene expression and stress responses. Findings are condition- and strain-dependent.",
+            "RESEARCH NOTES" to "Use NCBI strain-specific genome records and published experimental metadata when comparing growth."
+        )
+        "Bacillus subtilis" -> listOf(
+            "CLASSIFICATION" to "Domain Bacteria · Phylum Bacillota · Class Bacilli · Family Bacillaceae.",
+            "MORPHOLOGY" to "Gram-positive rods; many strains are motile and can form resistant endospores under nutrient limitation.",
+            "HABITAT" to "Commonly found in soil, plant-associated environments and decomposing organic matter.",
+            "METABOLISM" to "Primarily aerobic or facultatively anaerobic heterotrophy, depending on strain and conditions.",
+            "GROWTH CONDITIONS" to "Laboratory growth is influenced by carbon source, aeration, temperature and sporulation state.",
+            "STRESS & SPACE RESEARCH" to "Spores provide a model for studying persistence under environmental stress. Spore resistance is distinct from vegetative-cell resistance.",
+            "RESEARCH NOTES" to "Record whether a study measures spores or vegetative cells; these are biologically different states."
+        )
+        "Pseudomonas aeruginosa" -> listOf(
+            "CLASSIFICATION" to "Domain Bacteria · Phylum Pseudomonadota · Class Gammaproteobacteria · Family Pseudomonadaceae.",
+            "MORPHOLOGY" to "Gram-negative motile rods; can form structured surface-associated communities called biofilms.",
+            "HABITAT" to "Water, soil and built environments; also an opportunistic human pathogen.",
+            "METABOLISM" to "Metabolically versatile aerobic respiratory organism with diverse organic-substrate use.",
+            "GROWTH CONDITIONS" to "Growth and biofilm phenotypes depend strongly on strain, nutrients, oxygen, temperature and surface conditions.",
+            "STRESS & SPACE RESEARCH" to "Biofilm formation and altered microbial behavior have been examined in spaceflight-related research. Results should not be generalized to all strains.",
+            "RESEARCH NOTES" to "Educational profile only. This organism is an opportunistic pathogen; the app does not provide culturing or pathogenicity protocols."
+        )
+        "Halobacterium salinarum" -> listOf(
+            "CLASSIFICATION" to "Domain Archaea · Phylum Euryarchaeota (traditional classification) · extreme halophilic archaeon.",
+            "MORPHOLOGY" to "Pleomorphic archaeal cells with a proteinaceous surface layer; pigmentation can be red-purple due to carotenoid pigments.",
+            "HABITAT" to "Hypersaline lakes, salt ponds and crystallizer environments.",
+            "METABOLISM" to "Aerobic heterotrophy; some strains use bacteriorhodopsin-driven light energy to support ATP generation.",
+            "GROWTH CONDITIONS" to "Requires very high salt concentrations; osmotic balance is central to its physiology.",
+            "STRESS & SPACE RESEARCH" to "Studied for salt adaptation, light-driven energy capture and the limits of life in extreme environments.",
+            "RESEARCH NOTES" to "Salinity tolerance is species- and strain-specific; do not equate this organism with all archaea."
+        )
+        "Saccharomyces cerevisiae" -> listOf(
+            "CLASSIFICATION" to "Domain Eukarya · Kingdom Fungi · Phylum Ascomycota · budding yeast.",
+            "MORPHOLOGY" to "Unicellular oval cells reproducing mainly by budding; some strains form pseudohyphae under particular conditions.",
+            "HABITAT" to "Plant surfaces, fruit, soil and human-associated food fermentation environments.",
+            "METABOLISM" to "Facultative fermentative metabolism; can ferment sugars to ethanol and carbon dioxide.",
+            "GROWTH CONDITIONS" to "Growth depends on sugar availability, nitrogen, oxygen, pH, temperature and strain background.",
+            "STRESS & SPACE RESEARCH" to "A major eukaryotic model for cell-cycle, DNA-damage, radiation and spaceflight biology.",
+            "RESEARCH NOTES" to "Use a defined strain and medium when interpreting published growth data."
+        )
+        "Chlorella vulgaris" -> listOf(
+            "CLASSIFICATION" to "Domain Eukarya · green microalga in Chlorophyta; taxonomy and strain assignment should be checked against culture-collection records.",
+            "MORPHOLOGY" to "Small, non-motile, usually spherical unicellular photosynthetic cells with chloroplasts.",
+            "HABITAT" to "Freshwater and terrestrial moist habitats; some strains are maintained in controlled photobioreactors.",
+            "METABOLISM" to "Oxygenic photosynthesis with carbon fixation; mixotrophy has been reported for some strains under suitable conditions.",
+            "GROWTH CONDITIONS" to "Light spectrum/intensity, carbon supply, nitrogen, phosphorus, temperature and mixing influence biomass productivity.",
+            "STRESS & SPACE RESEARCH" to "Investigated for oxygen generation, nutrient recycling and biomass production in bioregenerative life-support concepts.",
+            "RESEARCH NOTES" to "Growth comparisons require matched light, carbon and nutrient conditions."
+        )
+        else -> listOf(
+            "CLASSIFICATION" to "${m.group} · ${m.type}. Confirm the current taxonomic placement against NCBI Taxonomy or an appropriate specialist database; names can change as classification is revised.",
+            "MORPHOLOGY" to "Cell shape, arrangement, cell envelope and reproductive structures vary across species and strains. Consult microscopy descriptions for the exact isolate.",
+            "HABITAT" to m.summary + " Habitat records should be interpreted at the species and strain level.",
+            "METABOLISM" to "Metabolic capabilities depend on the organism and strain. Use published biochemical characterization or genome annotation rather than inferring pathways from the group name.",
+            "GROWTH CONDITIONS" to "Temperature, pH, oxygen, salinity, nutrients and light requirements are strain-specific. No single numeric optimum is assigned here without a traceable source.",
+            "STRESS & SPACE RESEARCH" to "Potential relevance to extreme-environment or space-biology research must be supported by organism-specific studies. A scenario slider is not evidence of survival.",
+            "RESEARCH NOTES" to "This is an educational overview. Link a culture-collection strain, NCBI Taxonomy record and relevant paper before using quantitative claims."
+        )
+    }
+    return common
+}
+
+private suspend fun loadCommonsImage(searchTerm: String): androidx.compose.ui.graphics.ImageBitmap? =
+    withContext(Dispatchers.IO) {
+        try {
+            val q = URLEncoder.encode(searchTerm, "UTF-8")
+            val api = "https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=$q&gsrnamespace=6&gsrlimit=1&prop=imageinfo&iiprop=url&iiurlwidth=1400&format=json"
+            val connection = (URL(api).openConnection() as HttpURLConnection).apply {
+                connectTimeout = 8000; readTimeout = 8000
+                setRequestProperty("User-Agent", "MICROVERSE-EducationalApp/1.0 (Android)")
+            }
+            val imageUrl = try {
+                val json = JSONObject(connection.inputStream.bufferedReader().use { it.readText() })
+                val pages = json.optJSONObject("query")?.optJSONObject("pages")
+                val keys = pages?.keys()
+                val first = if (keys != null && keys.hasNext()) pages.optJSONObject(keys.next()) else null
+                first?.optJSONArray("imageinfo")?.optJSONObject(0)?.optString("thumburl")?.takeIf { it.startsWith("https://") }
+                    ?: first?.optJSONArray("imageinfo")?.optJSONObject(0)?.optString("url")?.takeIf { it.startsWith("https://") }
+            } finally { connection.disconnect() }
+            if (imageUrl == null) null else {
+                val img = (URL(imageUrl).openConnection() as HttpURLConnection).apply {
+                    connectTimeout = 10000; readTimeout = 10000
+                    setRequestProperty("User-Agent", "MICROVERSE-EducationalApp/1.0 (Android)")
+                }
+                try { img.inputStream.use { BitmapFactory.decodeStream(it)?.asImageBitmap() } }
+                finally { img.disconnect() }
+            }
+        } catch (_: Exception) { null }
+    }
+
+@Composable
+private fun ReferenceImageCard(query: String, label: String, height: androidx.compose.ui.unit.Dp = 170.dp) {
+    var bitmap by remember(query) { mutableStateOf<androidx.compose.ui.graphics.ImageBitmap?>(null) }
+    LaunchedEffect(query) { bitmap = loadCommonsImage(query) }
+    Box(Modifier.fillMaxWidth().height(height).background(Sage, RoundedCornerShape(20.dp))) {
+        if (bitmap != null) Image(bitmap!!, contentDescription = label, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+        else Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            Text("Reference image loading · requires internet", color = Forest, fontSize = 11.sp)
+        }
+        Box(Modifier.fillMaxWidth().align(Alignment.BottomStart).background(Color.Black.copy(alpha = .55f)).padding(10.dp)) {
+            Text(label, color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+        }
+    }
+}
+
 private data class Resource(val name: String, val detail: String, val url: String)
 private val resources = listOf(
     Resource("PubMed", "Biomedical and life-science literature", "https://pubmed.ncbi.nlm.nih.gov/"),
@@ -263,7 +394,7 @@ private fun ExplorerScreen(mod: Modifier, query: String, setQuery: (String) -> U
             items(visible) { m ->
                 Card(Modifier.fillMaxWidth().clickable { choose(m) }, shape = RoundedCornerShape(16.dp)) {
                     Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Box(Modifier.size(42.dp).background(Sage, RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) { Icon(Icons.Default.Spa, null, tint = Forest) }
+                        Box(Modifier.size(42.dp).background(Sage, RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) { Text(when (m.group) { "Bacteria" -> "◉"; "Archaea" -> "✺"; "Fungi" -> "⌁"; "Microalgae" -> "✳"; "Protozoa" -> "◌"; else -> "✧" }, color = Forest, fontSize = 23.sp, fontWeight = FontWeight.Bold) }
                         Column(Modifier.weight(1f).padding(start = 11.dp)) {
                             Text(m.name, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                             Text(m.type + " · " + m.group, color = MaterialTheme.colorScheme.onSurface.copy(alpha = .65f), fontSize = 11.sp)
@@ -276,19 +407,29 @@ private fun ExplorerScreen(mod: Modifier, query: String, setQuery: (String) -> U
     }
 }
 
+
 @Composable
 private fun DetailScreen(mod: Modifier, m: Microbe, back: () -> Unit) {
+    val context = LocalContext.current
     Column(mod.fillMaxSize()) {
         TextButton(onClick = back) { Icon(Icons.Default.ArrowBack, null); Text(" Explorer") }
-        Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp)) {
-            Box(Modifier.fillMaxWidth().height(115.dp).background(Sage, RoundedCornerShape(20.dp)), contentAlignment = Alignment.Center) { Icon(Icons.Default.Eco, null, tint = Forest, modifier = Modifier.size(55.dp)) }
+        Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 24.dp)) {
+            ReferenceImageCard(m.name + " microscopy micrograph", "REFERENCE MICROGRAPH · ${m.name}", 190.dp)
             Text(m.group.uppercase(), color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold, fontSize = 10.sp, modifier = Modifier.padding(top = 15.dp))
             Text(m.name, color = MaterialTheme.colorScheme.onBackground, fontWeight = FontWeight.Bold, fontSize = 27.sp)
             Text(m.type, color = MaterialTheme.colorScheme.onBackground.copy(alpha = .7f))
             Text("OVERVIEW", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 18.dp))
-            Text(m.summary, color = MaterialTheme.colorScheme.onBackground)
+            Text(m.summary, color = MaterialTheme.colorScheme.onBackground, lineHeight = 21.sp)
+            profileSections(m).forEach { (heading, body) ->
+                Text(heading, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold, fontSize = 13.sp, modifier = Modifier.padding(top = 18.dp))
+                Text(body, color = MaterialTheme.colorScheme.onBackground, fontSize = 13.sp, lineHeight = 19.sp, modifier = Modifier.padding(top = 4.dp))
+            }
+            Text("SCIENTIFIC RESOURCES", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold, fontSize = 13.sp, modifier = Modifier.padding(top = 20.dp))
+            OutlinedButton(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.ncbi.nlm.nih.gov/datasets/?taxon=" + URLEncoder.encode(m.name, "UTF-8")))) }, modifier = Modifier.fillMaxWidth()) { Text("Find genome records · NCBI Datasets") }
+            OutlinedButton(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://pubmed.ncbi.nlm.nih.gov/?term=" + URLEncoder.encode(m.name, "UTF-8")))) }, modifier = Modifier.fillMaxWidth()) { Text("Find research papers · PubMed") }
+            OutlinedButton(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://osdr.nasa.gov/"))) }, modifier = Modifier.fillMaxWidth()) { Text("NASA Open Science Data Repository") }
             Text("DATA STATUS", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 18.dp))
-            Text("Starter profile. Genome accessions and experimental measurements are not yet linked. Missing scientific values are not invented.", color = MaterialTheme.colorScheme.onBackground)
+            Text("Educational organism profile. External database links open live search results. Quantitative growth and viability values are shown only when a traceable, strain-matched dataset is available.", color = MaterialTheme.colorScheme.onBackground, fontSize = 12.sp, lineHeight = 18.sp)
         }
     }
 }
@@ -310,6 +451,59 @@ private val extremeSites = listOf(
     ExtremeSite("Bonneville Salt Flats", "United States", "Seasonally variable salt crusts and hypersaline brines", 25f, 7f, 20f, 15f)
 )
 
+
+
+@Composable
+private fun ScenarioOutcomeCard(
+    organism: Microbe, temp: Float, ph: Float, salinity: Float, radiation: Float,
+    pressure: Float, gravity: Float, water: Float, light: Float
+) {
+    val idealTemp = when {
+        organism.name.contains("Thermus") || organism.name.contains("Sulfolobus") -> 70f
+        organism.name.contains("Halobacterium") -> 37f
+        organism.name.contains("Methanocaldococcus") -> 80f
+        organism.group == "Fungi" -> 28f
+        organism.group == "Microalgae" || organism.name.contains("Anabaena") || organism.name.contains("Nostoc") -> 25f
+        else -> 30f
+    }
+    val idealPh = when {
+        organism.name.contains("Sulfolobus") -> 3f
+        organism.name.contains("Dunaliella") -> 8f
+        else -> 7f
+    }
+    val tempFit = (100f - kotlin.math.abs(temp - idealTemp) * 2.2f).coerceIn(0f, 100f)
+    val phFit = (100f - kotlin.math.abs(ph - idealPh) * 13f).coerceIn(0f, 100f)
+    val saltFit = when {
+        organism.name.contains("Halobacterium") -> (salinity / 20f * 100f).coerceIn(0f, 100f)
+        organism.name.contains("Dunaliella") -> (100f - kotlin.math.abs(salinity - 10f) * 7f).coerceIn(0f, 100f)
+        else -> (100f - salinity * 4f).coerceIn(0f, 100f)
+    }
+    val stressPenalty = if (radiation > 50f) {
+        if (organism.name.contains("Deinococcus")) 8f else 28f
+    } else 0f
+    val score = ((tempFit * .38f + phFit * .32f + saltFit * .18f + (100f - stressPenalty) * .12f)
+        - if (pressure < 5f && organism.name != "Deinococcus radiodurans") 18f else 0f
+        - if (water < 10f) 22f else 0f
+        - if (organism.group == "Microalgae" && light < 15f) 15f else 0f).coerceIn(0f, 100f)
+    val level = when {
+        score >= 75f -> "Higher condition compatibility"
+        score >= 45f -> "Moderate condition compatibility"
+        else -> "Lower condition compatibility"
+    }
+    Card(Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 12.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFFE9EFE5)), shape = RoundedCornerShape(20.dp)) {
+        Column(Modifier.padding(16.dp)) {
+            Text("SCENARIO OUTCOME", color = Forest, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
+            Text(level, color = Ink, fontSize = 19.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 4.dp))
+            Text("Educational compatibility index · ${score.toInt()}/100", color = Forest, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+            Canvas(Modifier.fillMaxWidth().height(24.dp).padding(vertical = 7.dp)) {
+                drawRoundRect(Color(0xFFD0DCCF), cornerRadius = androidx.compose.ui.geometry.CornerRadius(10f))
+                drawRoundRect(Forest, size = androidx.compose.ui.geometry.Size(size.width * score / 100f, size.height), cornerRadius = androidx.compose.ui.geometry.CornerRadius(10f))
+            }
+            Text("The selected settings are closer to or further from broad reference conditions for this organism. This is a rule-based teaching indicator, not a measured growth rate, viability percentage or validated biological prediction.", color = Ink, fontSize = 11.sp, lineHeight = 16.sp)
+            Text("For quantitative prediction, connect a strain-matched dataset with time points, replicates and validation. The published isolate I9 dataset remains separate because its strain is not identified as this catalogue organism.", color = Ink.copy(alpha = .8f), fontSize = 10.sp, lineHeight = 15.sp, modifier = Modifier.padding(top = 7.dp))
+        }
+    }
+}
 
 @Composable
 private fun LabsHubScreen(mod: Modifier, mode: String, setMode: (String) -> Unit, env: String, setEnv: (String) -> Unit, organism: Microbe, setOrganism: (Microbe) -> Unit) {
@@ -397,6 +591,7 @@ private fun LabsHubScreen(mod: Modifier, mode: String, setMode: (String) -> Unit
                 }
             }
             if (!space && !earth && !compare) { PublishedGrowthDatasetCard() }
+            ScenarioOutcomeCard(organism, temp, ph, salinity, radiation, pressure, gravity, water, light)
             Card(Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 24.dp), colors = CardDefaults.cardColors(containerColor = Sage), shape = RoundedCornerShape(18.dp)) {
                 Column(Modifier.padding(16.dp)) {
                     Text("SCIENTIFIC STATUS", color = Forest, fontWeight = FontWeight.Bold, fontSize = 10.sp)
@@ -435,31 +630,25 @@ private fun EnvironmentScene(environment: String, space: Boolean) {
     }
     var photoBitmap by remember(environment) { mutableStateOf<androidx.compose.ui.graphics.ImageBitmap?>(null) }
     LaunchedEffect(page) {
-        photoBitmap = withContext(Dispatchers.IO) {
-            try {
-                val slug = URLEncoder.encode(page.replace(" ", "_"), "UTF-8").replace("+", "%20")
-                val connection = (URL("https://en.wikipedia.org/api/rest_v1/page/summary/$slug").openConnection() as HttpURLConnection).apply {
-                    connectTimeout = 5000
-                    readTimeout = 5000
-                    setRequestProperty("User-Agent", "MICROVERSE-Android/1.0 (educational science app)")
-                }
-                val imageUrl = try {
-                    val body = connection.inputStream.bufferedReader().use { it.readText() }
-                    val json = JSONObject(body)
-                    json.optJSONObject("originalimage")?.optString("source")?.takeIf { it.startsWith("https://") }
-                        ?: json.optJSONObject("thumbnail")?.optString("source")?.takeIf { it.startsWith("https://") }
-                } finally { connection.disconnect() }
-                if (imageUrl == null) null else {
-                    val imageConnection = (URL(imageUrl).openConnection() as HttpURLConnection).apply {
-                        connectTimeout = 7000
-                        readTimeout = 7000
-                        setRequestProperty("User-Agent", "MICROVERSE-Android/1.0 (educational science app)")
-                    }
-                    try { imageConnection.inputStream.use { BitmapFactory.decodeStream(it)?.asImageBitmap() } }
-                    finally { imageConnection.disconnect() }
-                }
-            } catch (_: Exception) { null }
+        val query = when (environment) {
+            "ISS" -> "International Space Station exterior Earth photograph"
+            "Moon" -> "Moon lunar surface NASA landscape photograph"
+            "Mars" -> "Mars surface landscape NASA rover photograph"
+            "Chornobyl Exclusion Zone" -> "Chernobyl exclusion zone Pripyat landscape photograph"
+            "McMurdo Dry Valleys" -> "McMurdo Dry Valleys Antarctica landscape"
+            "Dallol" -> "Dallol Ethiopia hydrothermal landscape"
+            "Atacama Desert" -> "Atacama Desert Chile landscape"
+            "Yellowstone hot springs" -> "Yellowstone Grand Prismatic Spring landscape"
+            "Rio Tinto" -> "Rio Tinto Spain red river landscape"
+            "Mono Lake" -> "Mono Lake tufa California landscape"
+            "Lake Natron" -> "Lake Natron Tanzania landscape"
+            "Mariana Trench" -> "Mariana Trench deep sea underwater"
+            "East Pacific Rise vents" -> "East Pacific Rise hydrothermal vent"
+            "Lut Desert" -> "Dasht e Lut Iran desert landscape"
+            "Bonneville Salt Flats" -> "Bonneville Salt Flats Utah landscape"
+            else -> page + " landscape photograph"
         }
+        photoBitmap = loadCommonsImage(query)
     }
     val scene by animateColorAsState(targetValue = target, animationSpec = tween(850), label = "scene")
     val shade by animateColorAsState(targetValue = if (space) Color(0xFF142A3B) else Color(0xFF203A32), animationSpec = tween(850), label = "shade")
@@ -486,7 +675,7 @@ private fun EnvironmentScene(environment: String, space: Boolean) {
         Column(Modifier.align(Alignment.BottomStart).padding(15.dp)) {
             Text(if (space) "MISSION VIEW" else "FIELD ENVIRONMENT", color = Color.White.copy(alpha = .82f), fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp)
             Text(environment, color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold)
-            Text(if (photoBitmap != null) "Reference image · Wikimedia/Wikipedia" else "Illustrative scene · image unavailable offline", color = Color.White.copy(alpha = .88f), fontSize = 10.sp)
+            Text(if (photoBitmap != null) "Reference image · Wikimedia Commons" else "Illustrative scene · image unavailable offline", color = Color.White.copy(alpha = .88f), fontSize = 10.sp)
         }
     }
 }
