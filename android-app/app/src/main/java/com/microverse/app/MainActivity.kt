@@ -33,6 +33,14 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import org.json.JSONObject
+import java.net.URLEncoder
+import java.net.URL
+import java.net.HttpURLConnection
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Dispatchers
+import androidx.compose.ui.layout.ContentScale
+import coil.compose.AsyncImage
 
 private val Forest = Color(0xFF315B45)
 private val Sage = Color(0xFFE5EBDD)
@@ -402,22 +410,61 @@ private fun EnvironmentScene(environment: String, space: Boolean) {
         environment.contains("Mono Lake") || environment.contains("Natron") || environment.contains("Bonneville") -> Color(0xFF668C87)
         else -> Color(0xFF355E68)
     }
+    val page = when (environment) {
+        "ISS" -> "International Space Station"
+        "Moon" -> "Moon"
+        "Mars" -> "Mars"
+        "Yellowstone hot springs" -> "Yellowstone National Park"
+        "East Pacific Rise vents" -> "East Pacific Rise"
+        "Lut Desert" -> "Dasht-e Lut"
+        "Chornobyl Exclusion Zone" -> "Chernobyl Exclusion Zone"
+        else -> environment
+    }
+    var photoUrl by remember(environment) { mutableStateOf<String?>(null) }
+    LaunchedEffect(page) {
+        photoUrl = withContext(Dispatchers.IO) {
+            try {
+                val slug = URLEncoder.encode(page.replace(" ", "_"), "UTF-8").replace("+", "%20")
+                val connection = (URL("https://en.wikipedia.org/api/rest_v1/page/summary/$slug").openConnection() as HttpURLConnection).apply {
+                    connectTimeout = 5000
+                    readTimeout = 5000
+                    setRequestProperty("User-Agent", "MICROVERSE-Android/1.0 (educational science app)")
+                }
+                try {
+                    val body = connection.inputStream.bufferedReader().use { it.readText() }
+                    val json = JSONObject(body)
+                    json.optJSONObject("originalimage")?.optString("source")?.takeIf { it.startsWith("https://") }
+                        ?: json.optJSONObject("thumbnail")?.optString("source")?.takeIf { it.startsWith("https://") }
+                } finally { connection.disconnect() }
+            } catch (_: Exception) { null }
+        }
+    }
     val scene by animateColorAsState(targetValue = target, animationSpec = tween(850), label = "scene")
     val shade by animateColorAsState(targetValue = if (space) Color(0xFF142A3B) else Color(0xFF203A32), animationSpec = tween(850), label = "shade")
-    Box(Modifier.fillMaxWidth().height(132.dp).background(Brush.linearGradient(listOf(scene, shade)), RoundedCornerShape(20.dp))) {
-        Canvas(Modifier.fillMaxSize()) {
-            for (i in 0..16) {
-                val x = size.width * ((i * 37 % 97) / 100f)
-                val y = size.height * ((i * 23 % 89) / 100f)
-                drawCircle(Color.White.copy(alpha = if (i % 3 == 0) .22f else .09f), radius = if (i % 4 == 0) 3.5f else 1.8f, center = androidx.compose.ui.geometry.Offset(x, y))
+    Box(Modifier.fillMaxWidth().height(164.dp).background(Brush.linearGradient(listOf(scene, shade)), RoundedCornerShape(20.dp))) {
+        if (photoUrl != null) {
+            AsyncImage(
+                model = photoUrl,
+                contentDescription = "Reference photograph of $page",
+                modifier = Modifier.fillMaxSize(),
+                contentScale = ContentScale.Crop,
+                alpha = 0.78f
+            )
+        } else {
+            Canvas(Modifier.fillMaxSize()) {
+                for (i in 0..22) {
+                    val x = size.width * ((i * 37 % 97) / 100f)
+                    val y = size.height * ((i * 23 % 89) / 100f)
+                    drawCircle(Color.White.copy(alpha = if (i % 3 == 0) .22f else .09f), radius = if (i % 4 == 0) 3.5f else 1.8f, center = androidx.compose.ui.geometry.Offset(x, y))
+                }
+                drawCircle(Color.White.copy(alpha = .12f), radius = size.height * .38f, center = androidx.compose.ui.geometry.Offset(size.width * .82f, size.height * .35f), style = Stroke(width = 2.dp.toPx()))
             }
-            drawCircle(Color.White.copy(alpha = .10f), radius = size.height * .38f, center = androidx.compose.ui.geometry.Offset(size.width * .82f, size.height * .35f), style = Stroke(width = 2.dp.toPx()))
-            drawCircle(Color.White.copy(alpha = .08f), radius = size.height * .25f, center = androidx.compose.ui.geometry.Offset(size.width * .82f, size.height * .35f), style = Stroke(width = 1.dp.toPx()))
         }
+        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = .04f), Color.Black.copy(alpha = .72f)))))
         Column(Modifier.align(Alignment.BottomStart).padding(15.dp)) {
-            Text(if (space) "MISSION VIEW" else "FIELD ENVIRONMENT", color = Color.White.copy(alpha = .75f), fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp)
+            Text(if (space) "MISSION VIEW" else "FIELD ENVIRONMENT", color = Color.White.copy(alpha = .82f), fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp)
             Text(environment, color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold)
-            Text(if (space) "Selectable mission environment" else "Illustrative scene · local conditions vary", color = Color.White.copy(alpha = .8f), fontSize = 10.sp)
+            Text(if (photoUrl != null) "Reference image · Wikimedia/Wikipedia" else "Illustrative scene · image unavailable offline", color = Color.White.copy(alpha = .88f), fontSize = 10.sp)
         }
     }
 }
