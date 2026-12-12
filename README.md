@@ -1,30 +1,36 @@
 # MICROVERSE
 
-A botanical, adaptive web platform for exploring microbial systems through transparent, educational simulations.
+**Explore. Stimulate. Discover.**
 
-## Prototype 0.1.1
+MICROVERSE is an Android-first educational research workspace for exploring microorganisms, environmental extremes, space-biology scenarios and scientific literature.
 
-The first prototype introduces Cyanobacteria as the starter organism and provides:
-- An interactive environmental scenario panel (temperature, pH, light, and salinity).
-- A FastAPI backend with organism, model, health, and simulation endpoints.
-- A responsive botanical interface with light/dark theme support.
-- A clearly labelled exploratory index for interface testing.
+## Android prototype 0.4.0
 
-## Scientific integrity
+The current Android build includes:
+- Six organism groups and a selectable starter catalogue.
+- Growth-condition controls for temperature, pH, light and salinity.
+- Space Lab scenarios for the ISS, Moon and Mars, with environment-specific animated scene treatments.
+- Earth Extremes collection with 12 selectable field-site profiles: McMurdo Dry Valleys, Dallol, Atacama Desert, Yellowstone hot springs, Rio Tinto, Mono Lake, Lake Natron, Mariana Trench, East Pacific Rise hydrothermal vents, Lut Desert, Chornobyl Exclusion Zone and Bonneville Salt Flats.
+- Comparative Study workspace for selecting two microorganisms and viewing their catalogue profiles side by side under a shared scenario.
+- Research links to PubMed, Europe PMC, NCBI Datasets, NCBI GEO, NASA OSDR, NASA Technical Reports, MGnify and the Protein Data Bank.
 
-The current simulation output is illustrative and is not a validated biological prediction. It must not be interpreted as measured growth, biomass, survival, or mission-performance data. Research-grade models will require documented equations, peer-reviewed parameter sources, and validation against experimental datasets.
+## Scientific integrity and limitations
 
-## Run locally
+The environment presets are illustrative starting scenarios, not verified live measurements for a particular sampling point. Conditions at real locations vary by depth, season, microhabitat and sampling site. Chornobyl radiation exposure is spatially heterogeneous; a location label is not a radiation measurement. Dallol contains extremely harsh pools and should not be represented as universally habitable.
 
-Backend:
+The current comparative workspace compares catalogue-level organism descriptions. It does not yet produce validated quantitative growth or survival comparisons. The current Android app does not yet connect organism-specific experimental datasets or validated AI predictive models. Never interpret a scenario slider, decorative animation or illustrative value as measured biological data.
+
+Future research-grade prediction requires traceable strain identity, experimental data with units and conditions, documented model assumptions, uncertainty estimates and validation against independent observations. Experimental results and model predictions must remain separate and clearly labelled.
+
+## Build the Android app
+
+The GitHub Actions workflow builds a debug APK when Android source changes are pushed to `main`.
+
+Workflow: [Build MICROVERSE Android APK](https://github.com/nayanapund9-stack/MICROVERSE-/actions/workflows/android-apk.yml)
+
+To build locally:
+
 ```bash
-cd backend
-python -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-uvicorn app.main:app --reload
+cd android-app
+gradle --no-daemon assembleDebug
 ```
-
-Open `frontend/index.html` in a browser for the frontend preview. The frontend can use the local API when the backend is running.
-
-See `docs/SCIENTIFIC_INTEGRITY.md` and `docs/BUILD_LOG.md` for scope and limitations.
