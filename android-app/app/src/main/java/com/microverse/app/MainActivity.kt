@@ -618,6 +618,7 @@ private fun LabsScreen(mod: Modifier, mode: String, setMode: (String) -> Unit, e
                 }, modifier = Modifier.align(Alignment.End)) { Icon(Icons.Default.Refresh, null); Text("Reset scenario") }
             }
         }
+        if (!space && !earth && !compare) { PublishedGrowthDatasetCard() }
         Card(Modifier.fillMaxWidth().padding(top = 14.dp, bottom = 24.dp), colors = CardDefaults.cardColors(containerColor = Sage), shape = RoundedCornerShape(20.dp)) {
             Column(Modifier.padding(18.dp)) {
                 Text("MODEL STATUS", color = Forest, fontWeight = FontWeight.Bold, fontSize = 10.sp, letterSpacing = 1.2.sp)
@@ -625,6 +626,69 @@ private fun LabsScreen(mod: Modifier, mode: String, setMode: (String) -> Unit, e
                 Text("Your environmental inputs are captured for this session. Validated organism-specific growth and survival predictions will appear only when suitable experimental models and source datasets are connected.", color = Ink, fontSize = 12.sp, lineHeight = 19.sp, modifier = Modifier.padding(top = 7.dp))
                 Text("Scenario configurator · Not a validated biological forecast", color = Forest, fontSize = 10.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 10.dp))
             }
+        }
+    }
+}
+
+private data class GrowthReplicate(val condition: String, val temperature: Int, val salinity: Int, val values: List<Float>)
+
+private val publishedGrowthReplicates = listOf(
+    GrowthReplicate("Control", 20, 0, listOf(0.002877277f, 0.002821736f, 0.002628731f)),
+    GrowthReplicate("Heat", 38, 0, listOf(0.006948503f, 0.006463301f, 0.006027596f)),
+    GrowthReplicate("Salinity", 20, 20, listOf(0.001641926f, 0.001844834f, 0.001883032f)),
+    GrowthReplicate("Heat + salinity", 38, 20, listOf(0.004810759f, 0.004926438f, 0.004205224f))
+)
+
+@Composable
+private fun PublishedGrowthDatasetCard() {
+    val means = publishedGrowthReplicates.map { it.values.average().toFloat() }
+    val maxValue = 0.008f
+    val context = LocalContext.current
+    Card(Modifier.fillMaxWidth().padding(top = 14.dp), shape = RoundedCornerShape(20.dp)) {
+        Column(Modifier.padding(16.dp)) {
+            Text("PUBLISHED EXPERIMENTAL DATA", color = MaterialTheme.colorScheme.primary, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.1.sp)
+            Text("Growth-rate response · isolate I9", fontSize = 19.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 4.dp))
+            Text("Measured growth-rate estimates from three replicates per condition. The source reports isolate codes; I9 is not mapped to a catalogue species in this app.", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = .7f), lineHeight = 16.sp, modifier = Modifier.padding(top = 5.dp))
+            Canvas(Modifier.fillMaxWidth().height(154.dp).padding(top = 10.dp)) {
+                val left = 12f
+                val right = size.width - 12f
+                val top = 8f
+                val bottom = size.height - 10f
+                drawLine(Color(0xFF9AA99C), androidx.compose.ui.geometry.Offset(left, bottom), androidx.compose.ui.geometry.Offset(right, bottom), 2f)
+                drawLine(Color(0xFF9AA99C), androidx.compose.ui.geometry.Offset(left, top), androidx.compose.ui.geometry.Offset(left, bottom), 2f)
+                val step = (right - left) / means.size
+                means.forEachIndexed { index, value ->
+                    val barWidth = step * 0.48f
+                    val x = left + step * index + (step - barWidth) / 2f
+                    val y = bottom - (value / maxValue).coerceIn(0f, 1f) * (bottom - top)
+                    drawRect(Color(0xFF4F9467), androidx.compose.ui.geometry.Offset(x, y), androidx.compose.ui.geometry.Size(barWidth, bottom - y))
+                    drawCircle(Color(0xFF244F3A), radius = 4f, center = androidx.compose.ui.geometry.Offset(x + barWidth / 2f, y))
+                }
+            }
+            publishedGrowthReplicates.forEachIndexed { index, sample ->
+                Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(sample.condition, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                        Text(sample.temperature.toString() + " °C · " + sample.salinity.toString() + " PSU · n=3", fontSize = 10.sp, color = Muted)
+                    }
+                    Text("%.6f".format(means[index]), fontSize = 11.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                }
+                if (index < publishedGrowthReplicates.lastIndex) HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = .08f))
+            }
+            Text("Bars show mean reported growth-rate estimates. This dataset does not provide a viability percentage or a time-resolved growth curve.", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = .7f), lineHeight = 15.sp, modifier = Modifier.padding(top = 8.dp))
+            OutlinedButton(onClick = {
+                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://zenodo.org/records/14285702")))
+            }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
+                Icon(Icons.Default.OpenInNew, null)
+                Text("Open original Zenodo dataset", modifier = Modifier.padding(start = 7.dp))
+            }
+        }
+    }
+    Card(Modifier.fillMaxWidth().padding(top = 10.dp), shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = Sage)) {
+        Column(Modifier.padding(15.dp)) {
+            Text("VIABILITY DATA STATUS", color = Forest, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+            Text("No viability percentage available in this dataset", color = Ink, fontSize = 15.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 4.dp))
+            Text("Growth-rate estimates are not the same as live/dead counts or survival percentage. MICROVERSE leaves the viability graph unavailable until a traceable viability dataset is connected.", color = Ink, fontSize = 11.sp, lineHeight = 16.sp, modifier = Modifier.padding(top = 4.dp))
         }
     }
 }
