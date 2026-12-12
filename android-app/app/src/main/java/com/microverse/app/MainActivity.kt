@@ -72,7 +72,17 @@ private val microbes = listOf(
     Microbe("Paramecium caudatum", "Protozoa", "Ciliate", "A freshwater ciliate used to study single-celled eukaryotes."),
     Microbe("Amoeba proteus", "Protozoa", "Amoeba", "A free-living amoeba used in cell biology education."),
     Microbe("Bacteriophage T4", "Viruses", "Bacteriophage", "A virus that infects bacteria and is a classic molecular biology model."),
-    Microbe("Influenza A virus", "Viruses", "RNA virus", "An enveloped RNA virus studied in virology and public health.")
+    Microbe("Influenza A virus", "Viruses", "RNA virus", "An enveloped RNA virus studied in virology and public health."),
+    Microbe("Lactiplantibacillus plantarum", "Bacteria", "Lactic acid bacterium", "A lactic acid bacterium studied in food fermentation and plant-associated microbiomes."),
+    Microbe("Streptococcus thermophilus", "Bacteria", "Lactic acid bacterium", "A starter-culture bacterium used in dairy fermentation research."),
+    Microbe("Pseudomonas aeruginosa", "Bacteria", "Bacterium", "An opportunistic pathogen and model for studying biofilms and environmental adaptation."),
+    Microbe("Rhodococcus erythropolis", "Bacteria", "Actinobacterium", "An environmental bacterium studied for hydrocarbon transformation and bioremediation."),
+    Microbe("Thermus aquaticus", "Bacteria", "Thermophilic bacterium", "A thermophile known for enzymes used in molecular biology."),
+    Microbe("Sulfolobus acidocaldarius", "Archaea", "Thermoacidophilic archaeon", "An archaeal model adapted to hot and acidic environments."),
+    Microbe("Nostoc sp.", "Bacteria", "Cyanobacterium", "A filamentous nitrogen-fixing cyanobacterium found in diverse terrestrial and aquatic habitats."),
+    Microbe("Synechococcus elongatus", "Bacteria", "Cyanobacterium", "A model photosynthetic cyanobacterium used in circadian and carbon-fixation research."),
+    Microbe("Euglena gracilis", "Protozoa", "Flagellate", "A photosynthetic flagellate studied in cell biology and environmental responses."),
+    Microbe("Tetrahymena thermophila", "Protozoa", "Ciliate", "A ciliate model used in genetics, cell biology and genome research.")
 )
 private data class Resource(val name: String, val detail: String, val url: String)
 private val resources = listOf(
