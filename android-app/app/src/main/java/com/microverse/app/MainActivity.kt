@@ -98,7 +98,7 @@ private val resources = listOf(
     Resource("Protein Data Bank", "3D structures of biological macromolecules", "https://www.rcsb.org/"),
     Resource("Zenodo · bacterial stress-response dataset", "Measured growth rates for 12 bacterial taxa across temperature, pH and salinity gradients · DOI: 10.5281/zenodo.14285702", "https://zenodo.org/records/14285702"),
     Resource("Environmental performance curves · paper", "Peer-reviewed analysis of bacterial growth responses to temperature, pH and salinity", "https://pmc.ncbi.nlm.nih.gov/articles/PMC11741915/"),
-    Resource("E. coli temperature-response dataset", "Measured optical-density growth data across temperature and antibiotic conditions · DOI: 10.5281/zenodo.4918685", "https://zenodo.org/records/4958685")
+    Resource("E. coli temperature-response dataset", "E. coli BW25113 optical-density measurements at 24 hours across temperature and antibiotic conditions; endpoint data, not a time-series growth curve.", "https://zenodo.org/records/4958685")
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
