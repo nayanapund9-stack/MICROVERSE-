@@ -75,7 +75,10 @@ private val resources = listOf(
     Resource("NASA OSDR", "Space biology data and omics studies", "https://osdr.nasa.gov/"),
     Resource("NASA Technical Reports", "NASA research and technical documents", "https://ntrs.nasa.gov/"),
     Resource("MGnify", "Microbiome analysis and sequence data", "https://www.ebi.ac.uk/metagenomics/"),
-    Resource("Protein Data Bank", "3D structures of biological macromolecules", "https://www.rcsb.org/")
+    Resource("Protein Data Bank", "3D structures of biological macromolecules", "https://www.rcsb.org/"),
+    Resource("Zenodo · bacterial stress-response dataset", "Measured growth rates for 12 bacterial taxa across temperature, pH and salinity gradients · DOI: 10.5281/zenodo.14285702", "https://zenodo.org/records/14285702"),
+    Resource("Environmental performance curves · paper", "Peer-reviewed analysis of bacterial growth responses to temperature, pH and salinity", "https://pmc.ncbi.nlm.nih.gov/articles/PMC11741915/"),
+    Resource("E. coli temperature-response dataset", "Measured optical-density growth data across temperature and antibiotic conditions · DOI: 10.5281/zenodo.4918685", "https://zenodo.org/records/4958685")
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -562,7 +565,7 @@ private fun LabsScreen(mod: Modifier, mode: String, setMode: (String) -> Unit, e
 private fun ResearchScreen(mod: Modifier, note: String, setNote: (String) -> Unit) {
     val context = LocalContext.current
     Column(mod.fillMaxSize()) {
-        Heading("Evidence and references", "Research desk")
+        Heading("Evidence, datasets and references", "Research desk")
         LazyColumn(contentPadding = PaddingValues(horizontal = 14.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             items(resources) { r ->
                 Card(Modifier.fillMaxWidth().clickable { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(r.url))) }, shape = RoundedCornerShape(15.dp)) {
