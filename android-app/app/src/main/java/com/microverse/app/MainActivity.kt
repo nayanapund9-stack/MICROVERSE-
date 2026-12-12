@@ -1,6 +1,7 @@
 package com.microverse.app
 
 import android.content.Intent
+import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -8,6 +9,7 @@ import androidx.activity.compose.setContent
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -25,6 +27,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -40,7 +43,6 @@ import java.net.HttpURLConnection
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Dispatchers
 import androidx.compose.ui.layout.ContentScale
-import coil.compose.AsyncImage
 
 private val Forest = Color(0xFF315B45)
 private val Sage = Color(0xFFE5EBDD)
@@ -430,9 +432,9 @@ private fun EnvironmentScene(environment: String, space: Boolean) {
         "Chornobyl Exclusion Zone" -> "Chernobyl Exclusion Zone"
         else -> environment
     }
-    var photoUrl by remember(environment) { mutableStateOf<String?>(null) }
+    var photoBitmap by remember(environment) { mutableStateOf<androidx.compose.ui.graphics.ImageBitmap?>(null) }
     LaunchedEffect(page) {
-        photoUrl = withContext(Dispatchers.IO) {
+        photoBitmap = withContext(Dispatchers.IO) {
             try {
                 val slug = URLEncoder.encode(page.replace(" ", "_"), "UTF-8").replace("+", "%20")
                 val connection = (URL("https://en.wikipedia.org/api/rest_v1/page/summary/$slug").openConnection() as HttpURLConnection).apply {
@@ -440,21 +442,30 @@ private fun EnvironmentScene(environment: String, space: Boolean) {
                     readTimeout = 5000
                     setRequestProperty("User-Agent", "MICROVERSE-Android/1.0 (educational science app)")
                 }
-                try {
+                val imageUrl = try {
                     val body = connection.inputStream.bufferedReader().use { it.readText() }
                     val json = JSONObject(body)
                     json.optJSONObject("originalimage")?.optString("source")?.takeIf { it.startsWith("https://") }
                         ?: json.optJSONObject("thumbnail")?.optString("source")?.takeIf { it.startsWith("https://") }
                 } finally { connection.disconnect() }
+                if (imageUrl == null) null else {
+                    val imageConnection = (URL(imageUrl).openConnection() as HttpURLConnection).apply {
+                        connectTimeout = 7000
+                        readTimeout = 7000
+                        setRequestProperty("User-Agent", "MICROVERSE-Android/1.0 (educational science app)")
+                    }
+                    try { imageConnection.inputStream.use { BitmapFactory.decodeStream(it)?.asImageBitmap() } }
+                    finally { imageConnection.disconnect() }
+                }
             } catch (_: Exception) { null }
         }
     }
     val scene by animateColorAsState(targetValue = target, animationSpec = tween(850), label = "scene")
     val shade by animateColorAsState(targetValue = if (space) Color(0xFF142A3B) else Color(0xFF203A32), animationSpec = tween(850), label = "shade")
     Box(Modifier.fillMaxWidth().height(164.dp).background(Brush.linearGradient(listOf(scene, shade)), RoundedCornerShape(20.dp))) {
-        if (photoUrl != null) {
-            AsyncImage(
-                model = photoUrl,
+        if (photoBitmap != null) {
+            Image(
+                bitmap = photoBitmap!!,
                 contentDescription = "Reference photograph of $page",
                 modifier = Modifier.fillMaxSize(),
                 contentScale = ContentScale.Crop,
@@ -474,7 +485,7 @@ private fun EnvironmentScene(environment: String, space: Boolean) {
         Column(Modifier.align(Alignment.BottomStart).padding(15.dp)) {
             Text(if (space) "MISSION VIEW" else "FIELD ENVIRONMENT", color = Color.White.copy(alpha = .82f), fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp)
             Text(environment, color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold)
-            Text(if (photoUrl != null) "Reference image · Wikimedia/Wikipedia" else "Illustrative scene · image unavailable offline", color = Color.White.copy(alpha = .88f), fontSize = 10.sp)
+            Text(if (photoBitmap != null) "Reference image · Wikimedia/Wikipedia" else "Illustrative scene · image unavailable offline", color = Color.White.copy(alpha = .88f), fontSize = 10.sp)
         }
     }
 }
