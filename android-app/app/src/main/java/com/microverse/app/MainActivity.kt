@@ -5,6 +5,8 @@ import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -23,6 +25,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
@@ -118,7 +121,7 @@ private fun MicroverseApp() {
             when (tab) {
                 "Home" -> HomeScreen(Modifier.padding(pad), { tab = "Explorer" }, { tab = "Labs" })
                 "Explorer" -> if (selected == null) ExplorerScreen(Modifier.padding(pad), query, { query = it }, group, { group = it }, visible) { selectedOrganism = it; selected = it } else DetailScreen(Modifier.padding(pad), selected!!) { selected = null }
-                "Labs" -> LabsScreen(Modifier.padding(pad), labMode, { labMode = it }, environment, { environment = it }, temp, { temp = it }, ph, { ph = it }, selectedOrganism, { selectedOrganism = it })
+                "Labs" -> LabsHubScreen(Modifier.padding(pad), labMode, { labMode = it }, environment, { environment = it }, selectedOrganism, { selectedOrganism = it })
                 else -> ResearchScreen(Modifier.padding(pad), note, { note = it })
             }
         }
@@ -233,6 +236,197 @@ private fun DetailScreen(mod: Modifier, m: Microbe, back: () -> Unit) {
             Text(m.summary, color = MaterialTheme.colorScheme.onBackground)
             Text("DATA STATUS", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 18.dp))
             Text("Starter profile. Genome accessions and experimental measurements are not yet linked. Missing scientific values are not invented.", color = MaterialTheme.colorScheme.onBackground)
+        }
+    }
+}
+
+
+private data class ExtremeSite(val name: String, val region: String, val profile: String, val temp: Float, val ph: Float, val salinity: Float, val radiation: Float)
+private val extremeSites = listOf(
+    ExtremeSite("McMurdo Dry Valleys", "Antarctica", "Cold, dry, nutrient-poor polar desert", -10f, 7f, 1f, 35f),
+    ExtremeSite("Dallol", "Ethiopia", "Geothermal, acidic and hypersaline pools; habitability is highly contested", 45f, 1f, 25f, 15f),
+    ExtremeSite("Atacama Desert", "Chile", "Hyper-arid desert, high UV exposure and low nutrients", 28f, 7f, 4f, 65f),
+    ExtremeSite("Yellowstone hot springs", "United States", "Geothermal systems with strong temperature and pH gradients", 70f, 6f, 1f, 10f),
+    ExtremeSite("Rio Tinto", "Spain", "Acidic, iron-rich river with elevated dissolved metals", 22f, 2.5f, 2f, 10f),
+    ExtremeSite("Mono Lake", "United States", "Alkaline, hypersaline lake", 20f, 10f, 8f, 10f),
+    ExtremeSite("Lake Natron", "Tanzania", "Alkaline and saline lake with seasonal variation", 30f, 10f, 8f, 15f),
+    ExtremeSite("Mariana Trench", "Pacific Ocean", "Deep-ocean pressure, darkness and low temperature", 2f, 7.5f, 3.5f, 5f),
+    ExtremeSite("East Pacific Rise vents", "Pacific Ocean", "Hydrothermal vent gradients and chemical energy", 40f, 5f, 3.5f, 5f),
+    ExtremeSite("Lut Desert", "Iran", "Hyper-arid desert with extreme surface heating", 45f, 7f, 1f, 60f),
+    ExtremeSite("Chornobyl Exclusion Zone", "Ukraine", "Patchy, site-specific legacy radionuclide contamination", 15f, 6.5f, 1f, 25f),
+    ExtremeSite("Bonneville Salt Flats", "United States", "Seasonally variable salt crusts and hypersaline brines", 25f, 7f, 20f, 15f)
+)
+
+
+@Composable
+private fun LabsHubScreen(mod: Modifier, mode: String, setMode: (String) -> Unit, env: String, setEnv: (String) -> Unit, organism: Microbe, setOrganism: (Microbe) -> Unit) {
+    var temp by remember { mutableFloatStateOf(25f) }
+    var ph by remember { mutableFloatStateOf(7f) }
+    var salinity by remember { mutableFloatStateOf(1f) }
+    var radiation by remember { mutableFloatStateOf(20f) }
+    var pressure by remember { mutableFloatStateOf(101f) }
+    var gravity by remember { mutableFloatStateOf(1f) }
+    var water by remember { mutableFloatStateOf(50f) }
+    var light by remember { mutableFloatStateOf(50f) }
+    var organismMenu by remember { mutableStateOf(false) }
+    val space = mode == "Space"
+    val earth = mode == "Earth"
+    val compare = mode == "Compare"
+    Column(mod.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 17.dp)) {
+        Heading("Interactive workspace", "Simulation lab")
+        Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+            listOf("Growth", "Space", "Earth", "Compare").forEach { item ->
+                FilterChip(selected = mode == item, onClick = { setMode(item) }, label = { Text(item) })
+            }
+        }
+        if (space || earth) {
+            Text(if (space) "MISSION ENVIRONMENT" else "EARTH EXTREMES COLLECTION", color = MaterialTheme.colorScheme.primary, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp, modifier = Modifier.padding(top = 16.dp, bottom = 7.dp))
+            if (space) {
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    listOf("ISS", "Moon", "Mars").forEach { item ->
+                        FilterChip(selected = env == item, onClick = {
+                            setEnv(item)
+                            when(item) {
+                                "ISS" -> { temp = 22f; gravity = .01f; pressure = 101f; radiation = 20f; water = 50f }
+                                "Moon" -> { temp = -20f; gravity = .16f; pressure = 0f; radiation = 80f; water = 1f }
+                                else -> { temp = -30f; gravity = .38f; pressure = .6f; radiation = 65f; water = 5f }
+                            }
+                        }, label = { Text(item) })
+                    }
+                }
+            } else {
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp), contentPadding = PaddingValues(bottom = 5.dp)) {
+                    items(extremeSites) { site ->
+                        FilterChip(selected = env == site.name, onClick = {
+                            setEnv(site.name); temp = site.temp; ph = site.ph; salinity = site.salinity; radiation = site.radiation
+                        }, label = { Text(site.name) })
+                    }
+                }
+            }
+            EnvironmentScene(env, space)
+            Text(if (space) when(env) { "ISS" -> "Orbital laboratory · microgravity scenario"; "Moon" -> "Lunar surface · reduced gravity scenario"; else -> "Martian surface · reduced pressure scenario" } else extremeSites.firstOrNull { it.name == env }?.let { it.region + " · " + it.profile } ?: "Select a field site", fontSize = 11.sp, color = MaterialTheme.colorScheme.onBackground.copy(alpha = .7f), modifier = Modifier.padding(top = 5.dp))
+        }
+        if (compare) {
+            ComparisonWorkspace(env)
+        } else {
+            Card(Modifier.fillMaxWidth().padding(top = 14.dp), shape = RoundedCornerShape(22.dp)) {
+                Column(Modifier.padding(17.dp)) {
+                    Text("ORGANISM IN FOCUS", color = MaterialTheme.colorScheme.primary, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.1.sp)
+                    Box {
+                        TextButton(onClick = { organismMenu = true }, contentPadding = PaddingValues(0.dp)) { Text(organism.name, fontWeight = FontWeight.Bold, fontSize = 18.sp); Icon(Icons.Default.ArrowDropDown, null) }
+                        DropdownMenu(expanded = organismMenu, onDismissRequest = { organismMenu = false }) {
+                            microbes.forEach { candidate -> DropdownMenuItem(text = { Text(candidate.name) }, onClick = { setOrganism(candidate); organismMenu = false }) }
+                        }
+                    }
+                    Text("Shared organism selector across Growth, Space and Earth labs", fontSize = 10.sp, color = Muted)
+                    HorizontalDivider(Modifier.padding(vertical = 12.dp))
+                    Text(if (space || earth) "ENVIRONMENTAL PARAMETERS" else "CULTURE CONDITIONS", color = MaterialTheme.colorScheme.primary, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                    Text("Temperature · ${temp.toInt()} °C", fontWeight = FontWeight.SemiBold)
+                    Slider(value = temp, onValueChange = { temp = it }, valueRange = if (space) -100f..50f else if (earth) -20f..120f else 0f..50f)
+                    Text("pH · ${"%.1f".format(ph)}", fontWeight = FontWeight.SemiBold)
+                    Slider(value = ph, onValueChange = { ph = it }, valueRange = 0f..14f)
+                    Text("Salinity · ${"%.1f".format(salinity)} PSU (scenario)", fontWeight = FontWeight.SemiBold)
+                    Slider(value = salinity, onValueChange = { salinity = it }, valueRange = 0f..30f)
+                    if (space || earth) {
+                        Text("Radiation · ${radiation.toInt()} relative scenario units", fontWeight = FontWeight.SemiBold)
+                        Slider(value = radiation, onValueChange = { radiation = it }, valueRange = 0f..100f)
+                        Text("Pressure · ${"%.1f".format(pressure)} kPa (scenario)", fontWeight = FontWeight.SemiBold)
+                        Slider(value = pressure, onValueChange = { pressure = it }, valueRange = 0f..110f)
+                        Text("Gravity · ${"%.2f".format(gravity)} g", fontWeight = FontWeight.SemiBold)
+                        Slider(value = gravity, onValueChange = { gravity = it }, valueRange = 0f..1f)
+                        Text("Available water · ${water.toInt()}% (scenario)", fontWeight = FontWeight.SemiBold)
+                        Slider(value = water, onValueChange = { water = it }, valueRange = 0f..100f)
+                    } else {
+                        Text("Light intensity · ${light.toInt()}% (scenario)", fontWeight = FontWeight.SemiBold)
+                        Slider(value = light, onValueChange = { light = it }, valueRange = 0f..100f)
+                    }
+                    Text("Reset conditions", color = MaterialTheme.colorScheme.primary, modifier = Modifier.align(Alignment.End).clickable { temp = 25f; ph = 7f; salinity = 1f; radiation = 20f; pressure = 101f; gravity = 1f; water = 50f; light = 50f }.padding(8.dp), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                }
+            }
+            Card(Modifier.fillMaxWidth().padding(top = 12.dp, bottom = 24.dp), colors = CardDefaults.cardColors(containerColor = Sage), shape = RoundedCornerShape(18.dp)) {
+                Column(Modifier.padding(16.dp)) {
+                    Text("SCIENTIFIC STATUS", color = Forest, fontWeight = FontWeight.Bold, fontSize = 10.sp)
+                    Text("Scenario configured", color = Ink, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                    Text("Site presets are illustrative starting points, not live measurements. Experimental observations and AI predictions must be labelled separately. This build does not yet calculate validated growth or survival forecasts.", color = Ink, fontSize = 11.sp, lineHeight = 17.sp, modifier = Modifier.padding(top = 6.dp))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun EnvironmentScene(environment: String, space: Boolean) {
+    val target = when {
+        environment == "ISS" -> Color(0xFF173B57)
+        environment == "Moon" -> Color(0xFF444A58)
+        environment == "Mars" -> Color(0xFF8B4938)
+        environment.contains("Chornobyl") -> Color(0xFF405342)
+        environment.contains("McMurdo") -> Color(0xFF668A9B)
+        environment.contains("Dallol") -> Color(0xFFB86C32)
+        environment.contains("Atacama") || environment.contains("Lut") -> Color(0xFFB77B3D)
+        environment.contains("Yellowstone") || environment.contains("East Pacific") -> Color(0xFF9B633C)
+        environment.contains("Rio Tinto") -> Color(0xFF8E4540)
+        environment.contains("Mono Lake") || environment.contains("Natron") || environment.contains("Bonneville") -> Color(0xFF668C87)
+        else -> Color(0xFF355E68)
+    }
+    val scene by animateColorAsState(targetValue = target, animationSpec = tween(850), label = "scene")
+    val shade by animateColorAsState(targetValue = if (space) Color(0xFF142A3B) else Color(0xFF203A32), animationSpec = tween(850), label = "shade")
+    Box(Modifier.fillMaxWidth().height(132.dp).background(Brush.linearGradient(listOf(scene, shade)), RoundedCornerShape(20.dp))) {
+        Canvas(Modifier.fillMaxSize()) {
+            for (i in 0..16) {
+                val x = size.width * ((i * 37 % 97) / 100f)
+                val y = size.height * ((i * 23 % 89) / 100f)
+                drawCircle(Color.White.copy(alpha = if (i % 3 == 0) .22f else .09f), radius = if (i % 4 == 0) 3.5f else 1.8f, center = androidx.compose.ui.geometry.Offset(x, y))
+            }
+            drawCircle(Color.White.copy(alpha = .10f), radius = size.height * .38f, center = androidx.compose.ui.geometry.Offset(size.width * .82f, size.height * .35f), style = Stroke(width = 2.dp.toPx()))
+            drawCircle(Color.White.copy(alpha = .08f), radius = size.height * .25f, center = androidx.compose.ui.geometry.Offset(size.width * .82f, size.height * .35f), style = Stroke(width = 1.dp.toPx()))
+        }
+        Column(Modifier.align(Alignment.BottomStart).padding(15.dp)) {
+            Text(if (space) "MISSION VIEW" else "FIELD ENVIRONMENT", color = Color.White.copy(alpha = .75f), fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp)
+            Text(environment, color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+            Text(if (space) "Selectable mission environment" else "Illustrative scene · local conditions vary", color = Color.White.copy(alpha = .8f), fontSize = 10.sp)
+        }
+    }
+}
+
+@Composable
+private fun ComparisonWorkspace(environment: String) {
+    var first by remember { mutableStateOf(microbes[3]) }
+    var second by remember { mutableStateOf(microbes[0]) }
+    var firstMenu by remember { mutableStateOf(false) }
+    var secondMenu by remember { mutableStateOf(false) }
+    var compared by remember { mutableStateOf(false) }
+    Column(Modifier.fillMaxWidth().padding(top = 14.dp, bottom = 20.dp)) {
+        Text("COMPARATIVE STUDY", color = MaterialTheme.colorScheme.primary, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.3.sp)
+        Text("Compare two microorganisms", fontSize = 21.sp, fontWeight = FontWeight.Bold)
+        Text("Compare both organisms under the same scenario: $environment. Select two profiles.", fontSize = 12.sp, color = MaterialTheme.colorScheme.onBackground.copy(alpha = .7f), modifier = Modifier.padding(top = 4.dp, bottom = 12.dp))
+        Card(shape = RoundedCornerShape(18.dp)) {
+            Column(Modifier.padding(15.dp)) {
+                Text("ORGANISM A", fontSize = 9.sp, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+                Box {
+                    OutlinedButton(onClick = { firstMenu = true }, modifier = Modifier.fillMaxWidth()) { Text(first.name, modifier = Modifier.weight(1f)); Icon(Icons.Default.ArrowDropDown, null) }
+                    DropdownMenu(expanded = firstMenu, onDismissRequest = { firstMenu = false }) { microbes.forEach { m -> DropdownMenuItem(text = { Text(m.name) }, onClick = { first = m; firstMenu = false; compared = false }) } }
+                }
+                Text("ORGANISM B", fontSize = 9.sp, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 10.dp))
+                Box {
+                    OutlinedButton(onClick = { secondMenu = true }, modifier = Modifier.fillMaxWidth()) { Text(second.name, modifier = Modifier.weight(1f)); Icon(Icons.Default.ArrowDropDown, null) }
+                    DropdownMenu(expanded = secondMenu, onDismissRequest = { secondMenu = false }) { microbes.forEach { m -> DropdownMenuItem(text = { Text(m.name) }, onClick = { second = m; secondMenu = false; compared = false }) } }
+                }
+                Button(onClick = { compared = true }, enabled = first.name != second.name, modifier = Modifier.fillMaxWidth().padding(top = 12.dp)) { Icon(Icons.Default.CompareArrows, null); Text("Compare profiles", modifier = Modifier.padding(start = 7.dp)) }
+            }
+        }
+        if (compared) {
+            Card(Modifier.fillMaxWidth().padding(top = 12.dp), shape = RoundedCornerShape(18.dp)) {
+                Column(Modifier.padding(15.dp)) {
+                    Text("SIDE-BY-SIDE PROFILE", fontSize = 10.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+                    Row(Modifier.fillMaxWidth().padding(top = 9.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Column(Modifier.weight(1f)) { Text(first.name, fontWeight = FontWeight.Bold); Text(first.group + " · " + first.type, fontSize = 10.sp, color = Muted); Text(first.summary, fontSize = 11.sp, modifier = Modifier.padding(top = 6.dp)) }
+                        VerticalDivider()
+                        Column(Modifier.weight(1f)) { Text(second.name, fontWeight = FontWeight.Bold); Text(second.group + " · " + second.type, fontSize = 10.sp, color = Muted); Text(second.summary, fontSize = 11.sp, modifier = Modifier.padding(top = 6.dp)) }
+                    }
+                    Text("This is a catalogue-level comparison only. Quantitative growth or survival comparisons require organism-specific experimental datasets or validated predictive models.", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = .7f), modifier = Modifier.padding(top = 12.dp))
+                }
+            }
         }
     }
 }
