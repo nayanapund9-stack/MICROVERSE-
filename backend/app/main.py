@@ -1,26 +1,61 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
-from .simulation import Scenario, run_scenario
+from typing import Optional
+from .simulation import Scenario, run_scenario, list_datasets, list_models
 
-app = FastAPI(title="MICROVERSE API", version="0.1.1")
+app = FastAPI(title="MICROVERSE Evidence API", version="0.2.0")
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # Restrict to the deployed frontend origin before production.
+    allow_origins=["*"],  # Restrict to the deployed app origin before production.
     allow_credentials=False,
     allow_methods=["GET", "POST"],
     allow_headers=["Content-Type"],
 )
 
+ORGANISMS = [
+    {"name": "Anabaena sp.", "group": "Bacteria"},
+    {"name": "Escherichia coli", "group": "Bacteria"},
+    {"name": "Bacillus subtilis", "group": "Bacteria"},
+    {"name": "Deinococcus radiodurans", "group": "Bacteria"},
+    {"name": "Pseudomonas putida", "group": "Bacteria"},
+    {"name": "Halobacterium salinarum", "group": "Archaea"},
+    {"name": "Methanocaldococcus jannaschii", "group": "Archaea"},
+    {"name": "Saccharomyces cerevisiae", "group": "Fungi"},
+    {"name": "Aspergillus niger", "group": "Fungi"},
+    {"name": "Chlorella vulgaris", "group": "Microalgae"},
+    {"name": "Dunaliella salina", "group": "Microalgae"},
+    {"name": "Paramecium caudatum", "group": "Protozoa"},
+    {"name": "Amoeba proteus", "group": "Protozoa"},
+    {"name": "Bacteriophage T4", "group": "Viruses"},
+    {"name": "Influenza A virus", "group": "Viruses"},
+    {"name": "Lactiplantibacillus plantarum", "group": "Bacteria"},
+    {"name": "Streptococcus thermophilus", "group": "Bacteria"},
+    {"name": "Pseudomonas aeruginosa", "group": "Bacteria"},
+    {"name": "Rhodococcus erythropolis", "group": "Bacteria"},
+    {"name": "Thermus aquaticus", "group": "Bacteria"},
+    {"name": "Sulfolobus acidocaldarius", "group": "Archaea"},
+    {"name": "Nostoc sp.", "group": "Bacteria"},
+    {"name": "Synechococcus elongatus", "group": "Bacteria"},
+    {"name": "Euglena gracilis", "group": "Protozoa"},
+    {"name": "Tetrahymena thermophila", "group": "Protozoa"},
+]
+
 class ScenarioInput(BaseModel):
-    temperature: float = Field(ge=0, le=50)
-    ph: float = Field(ge=4, le=10)
-    light: float = Field(ge=0, le=100)
-    salinity: float = Field(ge=0, le=10)
+    organism: str = Field(min_length=1, max_length=120)
+    environment: str = Field(default="Earth laboratory", max_length=120)
+    temperature_c: float = Field(ge=-200, le=150)
+    ph: Optional[float] = Field(default=None, ge=0, le=14)
+    light_percent: Optional[float] = Field(default=None, ge=0, le=100)
+    salinity_psu: Optional[float] = Field(default=None, ge=0, le=400)
+    radiation_mgy: Optional[float] = Field(default=None, ge=0)
+    gravity_g: Optional[float] = Field(default=None, ge=0, le=10)
+    pressure_kpa: Optional[float] = Field(default=None, ge=0, le=2000)
+    water_percent: Optional[float] = Field(default=None, ge=0, le=100)
 
 @app.get("/")
 def root():
-    return {"name": "MICROVERSE", "version": "0.1.1", "status": "prototype"}
+    return {"name": "MICROVERSE", "version": "0.2.0", "status": "evidence_catalogue_prototype"}
 
 @app.get("/health")
 def health():
@@ -28,12 +63,17 @@ def health():
 
 @app.get("/organisms")
 def organisms():
-    return [{"name": "Cyanobacteria", "status": "starter_profile"}]
+    return ORGANISMS
+
+@app.get("/datasets")
+def datasets():
+    return list_datasets()
 
 @app.get("/models")
 def models():
-    return [{"id": "exploratory-index-v1", "validated": False, "purpose": "UI workflow demonstration"}]
+    return list_models()
 
 @app.post("/simulations/run")
 def simulations_run(data: ScenarioInput):
-    return run_scenario(Scenario(data.temperature, data.ph, data.light, data.salinity))
+    scenario = Scenario(**data.model_dump())
+    return run_scenario(scenario)

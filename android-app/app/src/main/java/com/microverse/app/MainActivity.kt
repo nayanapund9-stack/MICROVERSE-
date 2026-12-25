@@ -229,7 +229,10 @@ private val resources = listOf(
     Resource("Protein Data Bank", "3D structures of biological macromolecules", "https://www.rcsb.org/"),
     Resource("Zenodo · bacterial stress-response dataset", "Measured growth rates for 12 bacterial taxa across temperature, pH and salinity gradients · DOI: 10.5281/zenodo.14285702", "https://zenodo.org/records/14285702"),
     Resource("Environmental performance curves · paper", "Peer-reviewed analysis of bacterial growth responses to temperature, pH and salinity", "https://pmc.ncbi.nlm.nih.gov/articles/PMC11741915/"),
-    Resource("E. coli temperature-response dataset", "E. coli BW25113 optical-density measurements at 24 hours across temperature and antibiotic conditions; endpoint data, not a time-series growth curve.", "https://zenodo.org/records/4958685")
+    Resource("E. coli temperature-response dataset", "E. coli BW25113 optical-density measurements at 24 hours across temperature and antibiotic conditions; endpoint data, not a time-series growth curve.", "https://zenodo.org/records/4958685"),
+    Resource("NASA OSD-728 · E. coli REL606", "Simulated-microgravity transcriptomic and genome study; not a growth-rate or viability dataset.", "https://osdr.nasa.gov/bio/repo/data/studies/OSD-728"),
+    Resource("NASA OSD-734 · ISS microbiome", "Microbial and chemical mapping of ISS modules; environmental microbiome evidence, not a species growth curve.", "https://osdr.nasa.gov/bio/repo/data/studies/OSD-734"),
+    Resource("NASA OS-526 · microbial spaceflight study", "Spaceflight microbial gene-expression research involving Salmonella, Pseudomonas aeruginosa and Candida albicans.", "https://osdr.nasa.gov/bio/repo/data/experiments/OS-526")
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -829,52 +832,22 @@ private fun LabsScreen(mod: Modifier, mode: String, setMode: (String) -> Unit, e
     }
 }
 
-private data class GrowthReplicate(val condition: String, val temperature: Int, val salinity: Int, val values: List<Float>)
-
-private val publishedGrowthReplicates = listOf(
-    GrowthReplicate("Control", 20, 0, listOf(0.002877277f, 0.002821736f, 0.002628731f)),
-    GrowthReplicate("Heat", 38, 0, listOf(0.006948503f, 0.006463301f, 0.006027596f)),
-    GrowthReplicate("Salinity", 20, 20, listOf(0.001641926f, 0.001844834f, 0.001883032f)),
-    GrowthReplicate("Heat + salinity", 38, 20, listOf(0.004810759f, 0.004926438f, 0.004205224f))
-)
-
 @Composable
 private fun PublishedGrowthDatasetCard() {
-    val means = publishedGrowthReplicates.map { it.values.average().toFloat() }
-    val maxValue = 0.008f
     val context = LocalContext.current
     Card(Modifier.fillMaxWidth().padding(top = 14.dp), shape = RoundedCornerShape(20.dp)) {
         Column(Modifier.padding(16.dp)) {
-            Text("PUBLISHED EXPERIMENTAL DATA", color = MaterialTheme.colorScheme.primary, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.1.sp)
-            Text("Growth-rate response · isolate I9", fontSize = 19.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 4.dp))
-            Text("Measured growth-rate estimates from three replicates per condition. The source reports isolate codes; I9 is not mapped to a catalogue species in this app.", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = .7f), lineHeight = 16.sp, modifier = Modifier.padding(top = 5.dp))
-            Canvas(Modifier.fillMaxWidth().height(154.dp).padding(top = 10.dp)) {
-                val left = 12f
-                val right = size.width - 12f
-                val top = 8f
-                val bottom = size.height - 10f
-                drawLine(Color(0xFF9AA99C), androidx.compose.ui.geometry.Offset(left, bottom), androidx.compose.ui.geometry.Offset(right, bottom), 2f)
-                drawLine(Color(0xFF9AA99C), androidx.compose.ui.geometry.Offset(left, top), androidx.compose.ui.geometry.Offset(left, bottom), 2f)
-                val step = (right - left) / means.size
-                means.forEachIndexed { index, value ->
-                    val barWidth = step * 0.48f
-                    val x = left + step * index + (step - barWidth) / 2f
-                    val y = bottom - (value / maxValue).coerceIn(0f, 1f) * (bottom - top)
-                    drawRect(Color(0xFF4F9467), androidx.compose.ui.geometry.Offset(x, y), androidx.compose.ui.geometry.Size(barWidth, bottom - y))
-                    drawCircle(Color(0xFF244F3A), radius = 4f, center = androidx.compose.ui.geometry.Offset(x + barWidth / 2f, y))
+            Text("RESEARCH DATASET · SOURCE IDENTIFIED", color = MaterialTheme.colorScheme.primary, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.1.sp)
+            Text("Environmental performance curves", fontSize = 19.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 4.dp))
+            Text("A published Zenodo dataset reports measured growth-rate observations for 12 bacterial taxa across temperature, pH and salinity gradients. The original files and taxon/strain metadata still need to be imported and matched to MICROVERSE catalogue entries.", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = .75f), lineHeight = 16.sp, modifier = Modifier.padding(top = 6.dp))
+            Row(Modifier.fillMaxWidth().padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text("DOI", fontSize = 9.sp, color = Muted, fontWeight = FontWeight.Bold)
+                    Text("10.5281/zenodo.14285702", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                 }
+                Text("12 taxa", fontSize = 11.sp, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
             }
-            publishedGrowthReplicates.forEachIndexed { index, sample ->
-                Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text(sample.condition, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                        Text(sample.temperature.toString() + " °C · " + sample.salinity.toString() + " PSU · n=3", fontSize = 10.sp, color = Muted)
-                    }
-                    Text("%.6f".format(means[index]), fontSize = 11.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
-                }
-                if (index < publishedGrowthReplicates.lastIndex) HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = .08f))
-            }
-            Text("Bars show mean reported growth-rate estimates. This dataset does not provide a viability percentage or a time-resolved growth curve.", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = .7f), lineHeight = 15.sp, modifier = Modifier.padding(top = 8.dp))
+            Text("Integration status: source identified · strain mapping and data validation pending. No measured values are plotted in this build because the underlying records have not yet been verified against the app's organism catalogue.", fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurface.copy(alpha = .72f), lineHeight = 15.sp, modifier = Modifier.padding(top = 9.dp))
             OutlinedButton(onClick = {
                 context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://zenodo.org/records/14285702")))
             }, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
@@ -886,8 +859,8 @@ private fun PublishedGrowthDatasetCard() {
     Card(Modifier.fillMaxWidth().padding(top = 10.dp), shape = RoundedCornerShape(18.dp), colors = CardDefaults.cardColors(containerColor = Sage)) {
         Column(Modifier.padding(15.dp)) {
             Text("VIABILITY DATA STATUS", color = Forest, fontSize = 10.sp, fontWeight = FontWeight.Bold)
-            Text("No viability percentage available in this dataset", color = Ink, fontSize = 15.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 4.dp))
-            Text("Growth-rate estimates are not the same as live/dead counts or survival percentage. MICROVERSE leaves the viability graph unavailable until a traceable viability dataset is connected.", color = Ink, fontSize = 11.sp, lineHeight = 16.sp, modifier = Modifier.padding(top = 4.dp))
+            Text("No verified viability dataset connected", color = Ink, fontSize = 15.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 4.dp))
+            Text("Growth-rate measurements are not the same as live/dead counts or survival percentage. The viability graph remains unavailable until a traceable viability dataset is imported and checked.", color = Ink, fontSize = 11.sp, lineHeight = 16.sp, modifier = Modifier.padding(top = 4.dp))
         }
     }
 }
