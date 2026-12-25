@@ -4,7 +4,7 @@
 
 MICROVERSE is an Android-first educational research workspace for exploring microorganisms, environmental extremes, space-biology scenarios and scientific literature.
 
-## Android prototype 0.4.0
+## Android prototype 0.6.0
 
 The current Android build includes:
 - Six organism groups and a selectable starter catalogue.
@@ -12,6 +12,7 @@ The current Android build includes:
 - Space Lab scenarios for the ISS, Moon and Mars, with environment-specific animated scene treatments.
 - Earth Extremes collection with 12 selectable field-site profiles: McMurdo Dry Valleys, Dallol, Atacama Desert, Yellowstone hot springs, Rio Tinto, Mono Lake, Lake Natron, Mariana Trench, East Pacific Rise hydrothermal vents, Lut Desert, Chornobyl Exclusion Zone and Bonneville Salt Flats.
 - Comparative Study workspace for selecting two microorganisms and viewing their catalogue profiles side by side under a shared scenario.
+- On-device persistence for the selected organism, dark-mode preference and research notes.
 - Research links to PubMed, Europe PMC, NCBI Datasets, NCBI GEO, NASA OSDR, NASA Technical Reports, MGnify and the Protein Data Bank.
 
 ## Scientific integrity and limitations
@@ -24,7 +25,7 @@ Future research-grade prediction requires traceable strain identity, experimenta
 
 ## Build the Android app
 
-The GitHub Actions workflow builds a debug APK when Android source changes are pushed to `main`.
+The GitHub Actions workflow builds a debug APK when Android source changes are pushed to `main` and validates pull requests targeting `main`.
 
 Workflow: [Build MICROVERSE Android APK](https://github.com/nayanapund9-stack/MICROVERSE-/actions/workflows/android-apk.yml)
 
