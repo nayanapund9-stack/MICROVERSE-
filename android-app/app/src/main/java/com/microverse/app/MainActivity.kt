@@ -235,17 +235,24 @@ private val resources = listOf(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun MicroverseApp() {
-    var dark by remember { mutableStateOf(false) }
+    val context = LocalContext.current
+    val preferences = remember { context.getSharedPreferences("microverse_preferences", android.content.Context.MODE_PRIVATE) }
+    var dark by remember { mutableStateOf(preferences.getBoolean("dark_mode", false)) }
     var tab by remember { mutableStateOf("Home") }
     var query by remember { mutableStateOf("") }
     var group by remember { mutableStateOf("All") }
     var selected by remember { mutableStateOf<Microbe?>(null) }
-    var selectedOrganism by remember { mutableStateOf(microbes.first()) }
+    var selectedOrganism by remember {
+        mutableStateOf(microbes.firstOrNull { it.name == preferences.getString("selected_organism", null) } ?: microbes.first())
+    }
     var temp by remember { mutableFloatStateOf(25f) }
     var ph by remember { mutableFloatStateOf(7f) }
     var labMode by remember { mutableStateOf("Growth") }
     var environment by remember { mutableStateOf("ISS") }
-    var note by remember { mutableStateOf("") }
+    var note by remember { mutableStateOf(preferences.getString("research_note", "") ?: "") }
+    LaunchedEffect(dark) { preferences.edit().putBoolean("dark_mode", dark).apply() }
+    LaunchedEffect(note) { preferences.edit().putString("research_note", note).apply() }
+    LaunchedEffect(selectedOrganism.name) { preferences.edit().putString("selected_organism", selectedOrganism.name).apply() }
     val scheme = if (dark) darkColorScheme(primary = Color(0xFF9BC9A4), background = Color(0xFF101D17), surface = Color(0xFF192920), onBackground = Color(0xFFE7EFE8), onSurface = Color(0xFFE7EFE8)) else lightColorScheme(primary = Forest, background = Cream, surface = Color.White, onBackground = Ink, onSurface = Ink)
     val visible = microbes.filter { (group == "All" || it.group == group) && (it.name.contains(query, true) || it.group.contains(query, true) || it.type.contains(query, true)) }
     MaterialTheme(colorScheme = scheme) {
@@ -908,7 +915,7 @@ private fun ResearchScreen(mod: Modifier, note: String, setNote: (String) -> Uni
                     Column(Modifier.padding(15.dp)) {
                         Text("RESEARCH NOTEBOOK", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold, fontSize = 10.sp)
                         OutlinedTextField(note, setNote, Modifier.fillMaxWidth().padding(top = 7.dp), placeholder = { Text("Write a research note...") }, minLines = 3)
-                        Text("Notes remain during this app session.", color = MaterialTheme.colorScheme.onSurface.copy(alpha = .6f), fontSize = 10.sp)
+                        Text("Notes are saved on this device and remain available after the app is closed.", color = MaterialTheme.colorScheme.onSurface.copy(alpha = .6f), fontSize = 10.sp)
                     }
                 }
             }
