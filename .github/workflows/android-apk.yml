@@ -1,6 +1,11 @@
 name: Build MICROVERSE Android APK
 
 on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "android-app/**"
+      - ".github/workflows/android-apk.yml"
   push:
     branches: [main]
     paths:
