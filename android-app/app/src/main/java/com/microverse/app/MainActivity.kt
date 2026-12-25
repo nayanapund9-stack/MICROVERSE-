@@ -229,7 +229,10 @@ private val resources = listOf(
     Resource("Protein Data Bank", "3D structures of biological macromolecules", "https://www.rcsb.org/"),
     Resource("Zenodo · bacterial stress-response dataset", "Measured growth rates for 12 bacterial taxa across temperature, pH and salinity gradients · DOI: 10.5281/zenodo.14285702", "https://zenodo.org/records/14285702"),
     Resource("Environmental performance curves · paper", "Peer-reviewed analysis of bacterial growth responses to temperature, pH and salinity", "https://pmc.ncbi.nlm.nih.gov/articles/PMC11741915/"),
-    Resource("E. coli temperature-response dataset", "E. coli BW25113 optical-density measurements at 24 hours across temperature and antibiotic conditions; endpoint data, not a time-series growth curve.", "https://zenodo.org/records/4958685")
+    Resource("E. coli temperature-response dataset", "E. coli BW25113 optical-density measurements at 24 hours across temperature and antibiotic conditions; endpoint data, not a time-series growth curve.", "https://zenodo.org/records/4958685"),
+    Resource("NASA OSD-728 · E. coli REL606", "Simulated-microgravity transcriptomic and genome study; not a growth-rate or viability dataset.", "https://osdr.nasa.gov/bio/repo/data/studies/OSD-728"),
+    Resource("NASA OSD-734 · ISS microbiome", "Microbial and chemical mapping of ISS modules; environmental microbiome evidence, not a species growth curve.", "https://osdr.nasa.gov/bio/repo/data/studies/OSD-734"),
+    Resource("NASA OS-526 · microbial spaceflight study", "Spaceflight microbial gene-expression research involving Salmonella, Pseudomonas aeruginosa and Candida albicans.", "https://osdr.nasa.gov/bio/repo/data/experiments/OS-526")
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
